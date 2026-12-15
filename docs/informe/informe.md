@@ -83,7 +83,7 @@ La red es **simplificada**: no reproduce el mapa vial completo, sino 15 nodos y 
 | 7 – 8 | Vallegrande – Samaipata | 119 |
 | 8 – 12 | Samaipata – Comarapa | 120 |
 
-Los mismos datos están codificados en `grafos/datos_santa_cruz.py`, y una prueba automática (`tests/test_datos_santa_cruz.py`) comprueba que coinciden con esta tabla.
+Los mismos datos están codificados en `grafos/datos_santa_cruz.hpp`, y una prueba automática (en `tests/pruebas.hpp`) comprueba que coinciden con esta tabla.
 
 ### 2.3 Formulación
 
@@ -101,8 +101,8 @@ En los análisis de complejidad se usa **V** para la cantidad de nodos y **E** p
 
 Todos los algoritmos comparten la misma interfaz:
 
-```python
-algoritmo(grafo: Grafo, origen: int, destino: int) -> tuple[float, list[int]]
+```cpp
+std::pair<double, std::vector<int>> algoritmo(const Grafo& grafo, int origen, int destino);
 ```
 
 | | Descripción |
@@ -110,7 +110,7 @@ algoritmo(grafo: Grafo, origen: int, destino: int) -> tuple[float, list[int]]
 | **Entrada 1** | `grafo`: grafo ponderado, no dirigido (red real) o dirigido (pruebas), con V nodos numerados 0 … V-1. |
 | **Entrada 2** | `origen`: entero, índice de un nodo válido. |
 | **Entrada 3** | `destino`: entero, índice de un nodo válido. |
-| **Salida** | `(distancia, ruta)`: distancia total en km y lista de nodos desde `origen` hasta `destino`, ambos incluidos. |
+| **Salida** | `{distancia, ruta}`: distancia total en km y vector de nodos desde `origen` hasta `destino`, ambos incluidos. |
 
 ### 2.5 Restricciones y supuestos
 
@@ -124,19 +124,19 @@ algoritmo(grafo: Grafo, origen: int, destino: int) -> tuple[float, list[int]]
 
 | Caso | Resultado | Qué verifica |
 |---|---|---|
-| `origen == destino` | `(0, [origen])` | Caso trivial; no debe recorrer aristas. |
-| Sin conexión (nodo aislado u otra componente) | `(inf, [])` | Informar que no hay ruta, sin fallar. |
-| Nodo fuera de rango o no entero | `ValueError` | Validación de entradas. |
-| Grafo de un solo nodo | `(0, [0])` | Tamaño mínimo. |
+| `origen == destino` | `{0, {origen}}` | Caso trivial; no debe recorrer aristas. |
+| Sin conexión (nodo aislado u otra componente) | `{inf, {}}` | Informar que no hay ruta, sin fallar. |
+| Nodo fuera de rango | `std::invalid_argument` | Validación de entradas. |
+| Grafo de un solo nodo | `{0, {0}}` | Tamaño mínimo. |
 | La arista directa no es el mejor camino (p. ej. Santa Cruz → Portachuelo: 73 km directa, 71 km por Warnes y Montero) | La ruta de menor distancia, no la de menos aristas | El objetivo es la distancia, no la cantidad de saltos. |
-| Grafo dirigido, destino solo alcanzable "hacia atrás" | `(inf, [])` | Respeta el sentido de las aristas. |
+| Grafo dirigido, destino solo alcanzable "hacia atrás" | `{inf, {}}` | Respeta el sentido de las aristas. |
 | Peso negativo y Dijkstra | `PesoNegativoError` | Dijkstra solo es correcto con pesos no negativos. |
 | Peso negativo sin ciclo negativo, con Bellman-Ford o Floyd-Warshall | Distancia correcta | Estos algoritmos sí admiten pesos negativos. |
 | Ciclo negativo que afecta al par origen-destino | `CicloNegativoError` | Sin mínimo: cada vuelta al ciclo reduce la distancia. |
 | Ciclo negativo que el origen no puede alcanzar | Distancia normal | No afecta a ese par. |
 | Arista negativa en un grafo no dirigido | `CicloNegativoError` | Ir y volver por ella forma un ciclo negativo. |
 
-Estos casos se verifican con las pruebas de `tests/casos_conocidos.py`, cuyas respuestas se contrastaron con una búsqueda exhaustiva independiente.
+Estos casos se verifican con las pruebas de `tests/casos_conocidos.hpp`, cuyas respuestas se contrastaron con una búsqueda exhaustiva independiente.
 
 ### 2.7 Relación con el temario
 

@@ -28,30 +28,30 @@ Dejar listo el terreno común para implementar los tres algoritmos: un repositor
 
 ### Qué se hizo
 
-**1. Lenguaje.** Se revisó el enunciado, que pide desarrollar el prototipo en Python en el requisito de implementación y correctitud. Se fijó Python, no C++.
+**1. Lenguaje.** Se fijó C++17, compilado con `g++` (o `clang++`) y un `Makefile`. Se decidió que el código fuente fueran solo tres archivos `.cpp`, uno por algoritmo, y que lo compartido (grafo, datos, excepciones, pruebas) viviera en cabeceras `.hpp`.
 
-**2. Estructura del repositorio.** Se creó un paquete `grafos/` con la clase del grafo, los datos de la red, las excepciones, el generador de grafos sintéticos y una subcarpeta `algoritmos/` con un archivo por algoritmo. Las pruebas están en `tests/` y la documentación en `docs/`.
+**2. Estructura del repositorio.** Se creó la carpeta `grafos/` con las cabeceras de la clase del grafo, los datos de la red, las excepciones y el generador de grafos sintéticos, y una subcarpeta `algoritmos/` con un `.cpp` por algoritmo. Cada `.cpp` genera su propio ejecutable de pruebas. Las pruebas están en `tests/` y la documentación en `docs/`.
 
-**3. El grafo.** Se implementó una clase `Grafo` con representación de lista de adyacencia, con nodos numerados de 0 a V-1. Puede ser no dirigido (la red real) o dirigido (necesario para probar pesos negativos). Ofrece conversión a matriz de adyacencia, que se usará en Floyd-Warshall y en la comparación de memoria. Los datos de las 15 provincias y 17 aristas se codificaron en `datos_santa_cruz.py`.
+**3. El grafo.** Se implementó una clase `Grafo` con representación de lista de adyacencia, con nodos numerados de 0 a V-1. Puede ser no dirigido (la red real) o dirigido (necesario para probar pesos negativos). Ofrece conversión a matriz de adyacencia, que se usará en Floyd-Warshall y en la comparación de memoria. Los datos de las 15 provincias y 17 aristas se codificaron en `datos_santa_cruz.hpp`.
 
-**4. Interfaz común.** Los tres algoritmos se declararon con la misma firma: reciben el grafo, un origen y un destino, y devuelven `(distancia, ruta)`. Se definió el comportamiento en cada situación límite:
+**4. Interfaz común.** Los tres algoritmos se declararon con la misma firma, `Resultado algoritmo(const Grafo&, int origen, int destino)`: reciben el grafo, un origen y un destino, y devuelven `{distancia, ruta}`. La igualdad de firmas se comprueba al compilar, con `static_assert`. Se definió el comportamiento en cada situación límite:
 
 | Situación | Resultado |
 |---|---|
-| Origen igual a destino | `(0, [origen])` |
-| Sin conexión | `(inf, [])` |
-| Nodo inválido | `ValueError` |
+| Origen igual a destino | `{0, {origen}}` |
+| Sin conexión | `{inf, {}}` |
+| Nodo inválido | `std::invalid_argument` |
 | Dijkstra con algún peso negativo | `PesoNegativoError` |
 | Ciclo negativo que afecta al par origen-destino (Bellman-Ford, Floyd-Warshall) | `CicloNegativoError` |
 
-Por ahora los tres son esqueletos que lanzan `NotImplementedError`.
+Por ahora los tres son esqueletos que lanzan `NoImplementadoError`. `PesoNegativoError` y `CicloNegativoError` heredan de `std::invalid_argument`, para poder capturarlas de forma genérica.
 
 **5. Casos de prueba con respuesta conocida.** Se definieron 23 casos compartidos por los tres algoritmos:
 - 11 sobre la red real, incluidos los del plan de trabajo (Santa Cruz a Montero 52 km, Santa Cruz a San Ignacio 370 km, Concepción a San José 378 km, Puerto Suárez a San Matías 873 km y origen igual a destino).
 - 3 con un nodo aislado y 5 grafos pequeños para casos límite: un solo nodo, dos componentes, un triángulo donde el desvío le gana a la arista directa, y un grafo dirigido consultado hacia adelante y hacia atrás.
 - 4 con pesos negativos: una arista negativa sin ciclo, un ciclo negativo alcanzable, uno inalcanzable y una arista negativa en un grafo no dirigido.
 
-**6. Generador sintético.** Se dejó el esqueleto de `generar_grafo(n, densidad, semilla, ...)` con su contrato provisional: misma semilla y mismos parámetros dan el mismo grafo, los pesos son enteros uniformes y el grafo resultante es conexo. Se implementará al diseñar el experimento.
+**6. Generador sintético.** Se dejó el esqueleto de `generar_grafo(n, densidad, semilla, ...)` en `generador.hpp` con su contrato provisional: misma semilla y mismos parámetros dan el mismo grafo, los pesos son enteros uniformes y el grafo resultante es conexo. Se implementará al diseñar el experimento.
 
 **7. Informe.** Se armó el esqueleto con las diez secciones y se redactó la sección de modelado: descripción del problema, datos, formulación G = (V, E, w), entradas y salidas, restricciones y tabla de casos límite.
 
@@ -59,6 +59,9 @@ Por ahora los tres son esqueletos que lanzan `NotImplementedError`.
 
 - **Lista de adyacencia como representación principal.** La red es dispersa: 17 aristas frente a 225 pares posibles de nodos, de modo que la lista guarda 34 entradas y una matriz guardaría 225.
 - **Nodos como enteros.** Simplifica los grafos sintéticos de miles de nodos. Los nombres de las capitales se guardan aparte, solo para mostrarlos.
+- **Tres `.cpp`, uno por algoritmo.** Cada archivo define su algoritmo y un `main` que corre las pruebas comunes y los casos conocidos de ese algoritmo, de modo que cada algoritmo se compila y se prueba por separado. Todo lo compartido está en cabeceras, sin duplicar código.
+- **Pruebas sin librerías externas.** Un mini marco de pruebas en `tests/pruebas.hpp` evita depender de instalar algo para compilar el proyecto.
+- **Referencia constante en `vecinos()`.** Los algoritmos recorren la lista de adyacencia sin copiarla, y el compilador impide modificar el grafo desde afuera.
 - **Sin lazos ni aristas repetidas.** Mantiene idénticos el modelo de lista y el de matriz. Se admiten pesos negativos en la clase, y es cada algoritmo quien decide si los acepta.
 - **Dijkstra rechaza pesos negativos en lugar de devolver un resultado dudoso.** Es la condición de aplicación del algoritmo y deja explícito el contraste con Bellman-Ford.
 - **Una arista negativa en un grafo no dirigido cuenta como ciclo negativo**, porque ir y volver por ella reduce la distancia sin límite.
@@ -68,8 +71,10 @@ Por ahora los tres son esqueletos que lanzan `NotImplementedError`.
 - Las respuestas esperadas de los 23 casos se calcularon a mano y se contrastaron con un oráculo independiente, que busca la distancia mínima enumerando todos los caminos simples. No comparte lógica con ninguno de los tres algoritmos.
 - En la red real se calcularon con el oráculo los 15×15 pares: en ninguno hay empate entre rutas óptimas, por lo que cada ruta esperada es única y se puede comparar exacta.
 - Se comprobó que el grafo codificado coincide arista por arista con el dibujo de la Fase 1, y que es conexo.
-- Resultado de la suite: **93 pruebas correctas y 69 en fallo esperado.** Los 69 son los 23 casos por cada uno de los tres algoritmos, que fallan a propósito mientras los algoritmos sean esqueletos.
-- Criterio de salida: se importó el grafo y se llamó a los tres algoritmos con la misma firma. Una prueba automática (`tests/test_interfaz.py`) lo verifica.
+- Resultado de `make test`: cada uno de los tres ejecutables da **74 pruebas correctas, 23 en fallo esperado y 0 fallos.** Los 23 son los casos conocidos de ese algoritmo, que fallan a propósito mientras sea un esqueleto. Si algún caso pasara en ese estado, se cuenta como fallo, para avisar que hay que poner `ALGORITMOS_SON_ESQUELETOS` en `false`.
+- Se comprobó que las pruebas detectan errores: alterar un dato de la red (30 por 31 km en Santa Cruz-Warnes) hace fallar las pruebas de datos y los casos afectados; alterar una respuesta esperada (52 por 53) hace fallar la comparación con el oráculo; y poner `ALGORITMOS_SON_ESQUELETOS` en `false` hace que los 23 casos figuren como fallo.
+- El código compila con `-Wall -Wextra -Wpedantic` sin advertencias.
+- Criterio de salida: se incluyó el grafo y se llamó a los tres algoritmos con la misma firma. `tests/pruebas.hpp` lo verifica: la firma, al compilar, y la llamada con el grafo real, al ejecutar.
 
 ### Resultados que conviene citar en el informe
 

@@ -1,6 +1,6 @@
 # Plan de trabajo
 
-Proyecto final de Algoritmos y Complejidad: rutas óptimas entre las 15 provincias de Santa Cruz (Bolivia). Plazo de 13 días, en Python.
+Proyecto final de Algoritmos y Complejidad: rutas óptimas entre las 15 provincias de Santa Cruz (Bolivia). Plazo de 13 días, en C++.
 
 ## Cómo se trabaja
 
@@ -37,12 +37,12 @@ Grafo ponderado no dirigido de las 15 provincias: 15 nodos (capitales de provinc
 
 Claude hace:
 
-- Crea la estructura del repositorio y define la interfaz común: cada algoritmo recibe el grafo, un origen y un destino, y devuelve `(distancia, ruta)`. El contrato completo (origen = destino, sin conexión, nodos inválidos, pesos y ciclos negativos) está en `grafos/algoritmos/__init__.py`.
-- Define los casos de prueba con respuesta conocida (`tests/casos_conocidos.py`), los contrasta con una búsqueda exhaustiva independiente y deja el esqueleto del generador de grafos sintéticos (`grafos/generador.py`).
-- Confirma el lenguaje. El enunciado pide el prototipo en Python (requisito de "Implementación y correctitud"), no en C++. Queda en **Python**. Si la ingeniera indicara otra cosa, hay que avisar antes de la Fase 3.
+- Crea la estructura del repositorio y define la interfaz común: cada algoritmo recibe el grafo, un origen y un destino, y devuelve `{distancia, ruta}`. El contrato completo (origen = destino, sin conexión, nodos inválidos, pesos y ciclos negativos) está en `grafos/algoritmos.hpp`.
+- Define los casos de prueba con respuesta conocida (`tests/casos_conocidos.hpp`), los contrasta con una búsqueda exhaustiva independiente y deja el esqueleto del generador de grafos sintéticos (`grafos/generador.hpp`).
+- Confirma el lenguaje: **C++17**. El código fuente se limita a tres archivos `.cpp`, uno por algoritmo, con lo compartido en cabeceras `.hpp`, y se compila con un `Makefile`.
 - Arma el esqueleto del informe (`docs/informe/informe.md`) y escribe la sección de modelado: entradas, salidas y casos límite.
 
-Criterio de salida: se puede importar el grafo y llamar a una función vacía con la misma firma desde los 3 algoritmos, y el lenguaje está confirmado. **Cumplido:** `tests/test_interfaz.py` lo comprueba.
+Criterio de salida: se puede incluir el grafo y llamar a una función vacía con la misma firma desde los 3 algoritmos, y el lenguaje está confirmado. **Cumplido:** `tests/pruebas.hpp` lo comprueba (la firma, al compilar; la llamada, al ejecutar).
 
 Queda para el equipo: documentar la fuente de las distancias de la red (señalado en la sección 2.2 del informe).
 
@@ -62,7 +62,7 @@ Claude hace:
   - Puerto Suárez → San Matías = 873 km.
   - Origen = destino = 0 km.
   - Un nodo aislado, para probar el caso sin conexión.
-- Quita la marca `xfail` de `tests/test_casos_conocidos.py`, que deja de ser necesaria al implementar los algoritmos.
+- Pone en `false` la constante `ALGORITMOS_SON_ESQUELETOS` de `tests/pruebas.hpp`, que deja de ser necesaria al implementar los algoritmos: los casos pasan de "fallo esperado" a pruebas normales.
 
 Criterio de salida: las pruebas de cada algoritmo pasan por separado.
 
@@ -91,7 +91,7 @@ Claude hace:
 - Implementa el generador de grafos sintéticos y escribe el protocolo del experimento: tamaños, densidad, semillas fijas, número de repeticiones y qué se mide (tiempo y operaciones).
 - Decide, y lo escribe en el informe:
   - Comparación justa: Dijkstra y Bellman-Ford resuelven un origen y Floyd-Warshall todos los pares, así que hay que compararlos por igual.
-  - Floyd-Warshall en 5000 nodos: en Python puro es inviable más allá de unos cientos de nodos. Se decide si se usa numpy o si se omite ese tamaño.
+  - Floyd-Warshall en 5000 nodos: son Θ(V³) = 1,25·10¹¹ operaciones y una matriz de 25 millones de entradas (200 MB con `double`). En C++ es posible, pero puede tardar varios minutos. Se mide primero y se decide si se ejecuta ese tamaño o se omite.
 
 Criterio de salida: tabla teórica revisada y protocolo escrito. Esto cubre complejidad (20 puntos).
 
