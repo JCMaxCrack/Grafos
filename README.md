@@ -20,7 +20,7 @@ La red es una versión **simplificada**: 15 nodos (capitales de provincia) y 17 
 | 8 | Informe final | Pendiente |
 | 9 | Presentación y defensa | Pendiente |
 
-Detalle en [`docs/plan_de_trabajo.md`](docs/plan_de_trabajo.md).
+Detalle en [`docs/plan_de_trabajo.md`](docs/plan_de_trabajo.md). Lo realizado en cada fase queda registrado en [`docs/bitacora.md`](docs/bitacora.md), que se actualiza al terminar cada fase y sirve de base para el informe final.
 
 Los algoritmos son por ahora esqueletos con su firma final: lanzan `NotImplementedError` hasta la Fase 3. El programa de consola llega en la Fase 4.
 
@@ -56,6 +56,7 @@ tests/
 docs/
   informe/informe.md     informe técnico (esqueleto y sección de modelado)
   plan_de_trabajo.md
+  bitacora.md            registro de lo hecho en cada fase (fuente del informe)
   Proyecto_Final-Algoritmos_y_Complejidad.docx   enunciado
 ```
 

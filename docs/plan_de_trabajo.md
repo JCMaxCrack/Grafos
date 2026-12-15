@@ -6,7 +6,8 @@ Proyecto final de Algoritmos y Complejidad: rutas óptimas entre las 15 provinci
 
 - **Claude hace todas las tareas de cada fase.** Ya no hay reparto entre I1, I2 e I3: las tareas que antes se asignaban a los tres integrantes las ejecuta Claude.
 - **Una fase a la vez.** No se empieza una fase hasta cerrar la anterior.
-- **Una fase se cierra solo cuando está impecable:** cumple su criterio de salida, las pruebas pasan, la documentación coincide con el código y todo está subido a GitHub.
+- **Una fase se cierra solo cuando está impecable:** cumple su criterio de salida, las pruebas pasan, la documentación coincide con el código, la bitácora tiene su entrada y todo está subido a GitHub.
+- **Cada fase deja su entrada en la [bitácora](bitacora.md)**, redactada como se hizo: qué se hizo, decisiones, verificación y resultados. Se agrega al cerrar la fase y sirve de prueba y fuente para escribir el informe final.
 - **El usuario aprueba el cierre** de cada fase antes de pasar a la siguiente.
 - Donde una tarea dependa de una decisión o un dato que solo el equipo tiene (por ejemplo, la fuente de las distancias), Claude lo deja señalado y lo avisa, sin inventarlo.
 
