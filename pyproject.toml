@@ -1,0 +1,9 @@
+[project]
+name = "grafos"
+version = "0.1.0"
+description = "Rutas óptimas entre las provincias de Santa Cruz (Bolivia): Dijkstra, Bellman-Ford y Floyd-Warshall"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
