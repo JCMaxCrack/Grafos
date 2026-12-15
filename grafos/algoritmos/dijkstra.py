@@ -8,7 +8,5 @@ def dijkstra(grafo: Grafo, origen: int, destino: int) -> tuple[float, list[int]]
 
     Contrato común en ``grafos.algoritmos``. Lanza ``PesoNegativoError`` si
     el grafo tiene alguna arista negativa.
-
-    Pendiente: se implementa en la Fase 3.
     """
-    raise NotImplementedError("Dijkstra se implementa en la Fase 3")
+    raise NotImplementedError("Dijkstra aún no está implementado")

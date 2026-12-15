@@ -1,4 +1,4 @@
-"""Generador de grafos sintéticos para la experimentación (Fases 5 y 6).
+"""Generador de grafos sintéticos para la experimentación.
 
 Los grafos generados son datos de PRUEBA, no una red vial real, y así deben
 identificarse en el informe.
@@ -18,7 +18,7 @@ def generar_grafo(
     """Genera un grafo sintético reproducible.
 
     Contrato provisional, que se cierra junto con el protocolo del
-    experimento en la Fase 5:
+    experimento:
 
     * ``n``: cantidad de vértices (por ejemplo 100, 500, 1000, 5000).
     * ``densidad``: fracción, entre 0 y 1, de las aristas posibles que existen
@@ -27,7 +27,5 @@ def generar_grafo(
     * Los pesos son enteros uniformes en ``[peso_min, peso_max]``.
     * El grafo resultante es conexo, para que cualquier par origen-destino
       tenga respuesta.
-
-    Pendiente: se implementa en la Fase 5.
     """
-    raise NotImplementedError("El generador se implementa en la Fase 5")
+    raise NotImplementedError("El generador aún no está implementado")

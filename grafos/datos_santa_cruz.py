@@ -1,6 +1,6 @@
 """Red vial simplificada de las 15 provincias del departamento de Santa Cruz.
 
-Es el grafo de la Fase 1 (``docs/grafo_provincias_santa_cruz.png``):
+Es el grafo de ``docs/grafo_provincias_santa_cruz.png``:
 
 * Nodos: capital de cada provincia (numeradas 0-14).
 * Aristas: conexión vial directa entre capitales, no dirigida.
@@ -18,7 +18,7 @@ from .grafo import Grafo
 UNIDAD = "km"
 
 #: Pendiente de confirmar por el equipo: de dónde salen las distancias.
-FUENTE = "Red simplificada definida en la Fase 1 del proyecto (fuente de las distancias por documentar)."
+FUENTE = "Red simplificada del proyecto (fuente de las distancias por documentar)."
 
 #: (índice, capital, provincia)
 NODOS: list[tuple[int, str, str]] = [

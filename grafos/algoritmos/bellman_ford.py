@@ -9,7 +9,5 @@ def bellman_ford(grafo: Grafo, origen: int, destino: int) -> tuple[float, list[i
     Contrato común en ``grafos.algoritmos``. Lanza ``CicloNegativoError`` si
     un ciclo negativo alcanzable desde ``origen`` impide definir la distancia
     hasta ``destino``.
-
-    Pendiente: se implementa en la Fase 3.
     """
-    raise NotImplementedError("Bellman-Ford se implementa en la Fase 3")
+    raise NotImplementedError("Bellman-Ford aún no está implementado")

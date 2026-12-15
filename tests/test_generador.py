@@ -1,4 +1,4 @@
-"""El generador existe con su firma; se implementa en la Fase 5."""
+"""El generador existe con su firma; aún no está implementado."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def test_firma_del_generador() -> None:
 
 
 def test_se_puede_llamar() -> None:
-    """Fase 2: lanza NotImplementedError. Desde la Fase 5 debe devolver un Grafo."""
+    """Mientras sea un esqueleto lanza NotImplementedError; implementado, debe devolver un Grafo."""
     try:
         g = generar_grafo(10, 0.5, semilla=1)
     except NotImplementedError:

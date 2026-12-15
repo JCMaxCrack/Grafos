@@ -1,4 +1,4 @@
-"""Criterio de salida de la Fase 2: los 3 algoritmos comparten la misma firma."""
+"""Los 3 algoritmos comparten la misma firma."""
 
 from __future__ import annotations
 
@@ -35,8 +35,9 @@ def test_firmas_idénticas_entre_algoritmos() -> None:
 def test_se_puede_llamar_con_el_grafo_real(nombre: str) -> None:
     """Se puede llamar con (grafo, origen, destino).
 
-    En la Fase 2 el esqueleto lanza NotImplementedError; desde la Fase 3 debe
-    devolver ``(distancia, ruta)``. Ambos estados son válidos para este test.
+    Mientras el algoritmo sea un esqueleto lanza NotImplementedError; ya
+    implementado, debe devolver ``(distancia, ruta)``. Ambos estados son
+    válidos para este test.
     """
     grafo = construir_grafo()
     assert isinstance(grafo, Grafo)

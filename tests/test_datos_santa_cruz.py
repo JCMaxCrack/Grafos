@@ -1,4 +1,4 @@
-"""La red de datos coincide con el grafo de la Fase 1 (docs/grafo_provincias_santa_cruz.png)."""
+"""La red de datos coincide con el grafo del proyecto (docs/grafo_provincias_santa_cruz.png)."""
 
 from __future__ import annotations
 

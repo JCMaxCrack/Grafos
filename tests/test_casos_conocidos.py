@@ -3,11 +3,11 @@
 Hay dos bloques:
 
 1. ``test_caso_es_correcto``: comprueba que la tabla de respuestas esperadas es
-   correcta, contrastándola con el oráculo de fuerza bruta. Pasa desde la Fase 2.
+   correcta, contrastándola con el oráculo de fuerza bruta. Pasa siempre.
 2. ``test_algoritmo_resuelve_caso``: ejecuta cada algoritmo contra cada caso.
    Marcado como fallo esperado (``xfail`` estricto) mientras los algoritmos sean
-   esqueletos. En la Fase 3, al implementarlos, el ``xfail`` estricto avisa
-   (XPASS) y la marca se elimina.
+   esqueletos. Al implementarlos, el ``xfail`` estricto avisa (XPASS) y la
+   marca se elimina.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def test_errores_esperados_son_de_algoritmos_existentes(caso) -> None:
 @pytest.mark.xfail(
     raises=NotImplementedError,
     strict=True,
-    reason="Fase 3: los algoritmos aún son esqueletos",
+    reason="los algoritmos aún son esqueletos",
 )
 @pytest.mark.parametrize("caso", CASOS, ids=IDS)
 @pytest.mark.parametrize("nombre_algoritmo", sorted(ALGORITMOS))

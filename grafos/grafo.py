@@ -129,7 +129,7 @@ class Grafo:
 
         ``m[u][v]`` es el peso de la arista, ``math.inf`` si no existe y
         ``0`` en la diagonal. Útil para Floyd-Warshall y para comparar el
-        uso de memoria de ambas representaciones (Fase 5).
+        uso de memoria de ambas representaciones.
         """
         n = self.n_vertices
         m = [[math.inf] * n for _ in range(n)]
