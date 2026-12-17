@@ -26,6 +26,23 @@ Detalle en [`docs/plan_de_trabajo.md`](docs/plan_de_trabajo.md). Lo realizado en
 
 Las fases 3 a 8 se hicieron de forma condensada en una sola entrega (ver la bitácora). El informe está en [`docs/informe/informe.md`](docs/informe/informe.md).
 
+## Versión 2 (`grafos2/`)
+
+Copia de `grafos/` y `tests/` (en `grafos2/` y `tests2/`) con los mismos datos, algoritmos y pruebas. Solo cambia lo visual:
+
+- **Orden de los nodos**: en ambos grafos (15 provincias y 55 municipios) los nodos van en orden alfabético por nombre (por ejemplo, Ascensión de Guarayos es el 0 y Santa Cruz de la Sierra el 12 en el grafo de provincias). Los pesos y las conexiones son los mismos.
+- **Colores de los grafos**: otra paleta (fondo crema, aristas verde azulado, capitales moradas, municipios coral y Santa Cruz en amarillo). Las imágenes están en `docs2/`; `docs2/generar_imagenes.py` las genera desde los datos de `grafos2/`.
+- **Salida de cada algoritmo**: la consola muestra la ruta de forma distinta según el algoritmo, con color propio si la terminal lo admite (`NO_COLOR=1` lo apaga, `GRAFOS_COLOR=1` lo fuerza): Dijkstra en cian con la ruta en cadena y marco doble; Bellman-Ford en amarillo con lista vertical de kilómetros acumulados; Floyd-Warshall en magenta con tabla de tramos.
+
+```
+make test2                                                     # compila y prueba la versión 2 (build2/)
+./build2/programa ruta "Santa Cruz de la Sierra" Montero fw   # una consulta; dijkstra | bf | fw
+```
+
+[![Provincias, versión 2](docs2/grafo_provincias_santa_cruz_v2.png)](docs2/grafo_provincias_santa_cruz_v2.png)
+
+[![Municipios, versión 2](docs2/grafo_municipios_santa_cruz_v2.png)](docs2/grafo_municipios_santa_cruz_v2.png)
+
 ## Requisitos
 
 Un compilador con C++17 (`g++` 9 o superior, o `clang++`) y `make`.

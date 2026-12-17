@@ -31,3 +31,35 @@ validar: build/programa
 
 clean:
 	rm -rf build
+
+# ----------------------------------------------------------------------
+# Versión 2 (grafos2/ y tests2/): mismos algoritmos y mismos grafos, pero con
+# otro orden de nodos (alfabético) y otra presentación visual por algoritmo.
+#
+#   make v2        compila build2/ (tres ejecutables de pruebas y build2/programa)
+#   make test2     compila y corre las pruebas de la versión 2
+#   make clean2    borra build2/
+# ----------------------------------------------------------------------
+BINARIOS2  := $(addprefix build2/,$(ALGORITMOS))
+FUENTES2   := $(wildcard grafos2/algoritmos/*.cpp)
+CABECERAS2 := $(wildcard grafos2/*.hpp) $(wildcard tests2/*.hpp)
+
+.PHONY: v2 test2 validar2 clean2
+v2: $(BINARIOS2) build2/programa
+
+build2/%: grafos2/algoritmos/%.cpp $(CABECERAS2)
+	@mkdir -p build2
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+build2/programa: grafos2/programa.cpp $(FUENTES2) $(CABECERAS2)
+	@mkdir -p build2
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+test2: v2
+	@status=0; for b in $(BINARIOS2); do ./$$b || status=1; done; ./build2/programa validar || status=1; exit $$status
+
+validar2: build2/programa
+	./build2/programa validar
+
+clean2:
+	rm -rf build2
