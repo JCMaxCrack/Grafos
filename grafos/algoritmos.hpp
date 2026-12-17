@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
@@ -31,6 +32,22 @@ namespace grafos {
 
 // Tipo del resultado: {distancia, ruta}.
 using Resultado = std::pair<double, std::vector<int>>;
+
+// Contador de operaciones elementales (intentos de relajación de una arista, o
+// iteraciones del bucle interno de Floyd-Warshall). Lo usa el experimento para
+// medir el costo sin depender del reloj. Quien lo use lo pone en 0 antes de llamar.
+inline unsigned long long OPERACIONES = 0;
+
+// Reconstruye la ruta origen -> destino siguiendo los padres desde el destino.
+inline std::vector<int> reconstruir_ruta(const std::vector<int>& padre, int origen, int destino) {
+    std::vector<int> ruta;
+    for (int v = destino; v != -1; v = padre[static_cast<std::size_t>(v)]) {
+        ruta.push_back(v);
+        if (v == origen) break;
+    }
+    std::reverse(ruta.begin(), ruta.end());
+    return ruta;
+}
 
 // Tipo de cualquier algoritmo del proyecto.
 using Algoritmo = Resultado (*)(const Grafo&, int, int);

@@ -42,9 +42,8 @@
 
 namespace grafos::pruebas {
 
-// true mientras los algoritmos sean esqueletos. Se pone en false al
-// implementarlos.
-inline constexpr bool ALGORITMOS_SON_ESQUELETOS = true;
+// true mientras los algoritmos sean esqueletos. Ya están implementados: false.
+inline constexpr bool ALGORITMOS_SON_ESQUELETOS = false;
 
 // ----------------------------------------------------------------------
 // Mini marco de pruebas
@@ -369,16 +368,96 @@ inline void pruebas_datos(Corredor& c) {
 }
 
 // ----------------------------------------------------------------------
-// Generador (esqueleto)
+// Generador
 // ----------------------------------------------------------------------
+// true si hay un camino de origen a destino (búsqueda en anchura, independiente de los algoritmos).
+inline bool alcanzable(const Grafo& g, int origen, int destino) {
+    std::vector<char> visto(static_cast<std::size_t>(g.n_vertices()), 0);
+    std::queue<int> cola;
+    cola.push(origen);
+    visto[static_cast<std::size_t>(origen)] = 1;
+    while (!cola.empty()) {
+        const int u = cola.front();
+        cola.pop();
+        if (u == destino) return true;
+        for (const auto& [v, peso] : g.vecinos(u)) {
+            (void)peso;
+            if (!visto[static_cast<std::size_t>(v)]) {
+                visto[static_cast<std::size_t>(v)] = 1;
+                cola.push(v);
+            }
+        }
+    }
+    return false;
+}
+
 inline void pruebas_generador(Corredor& c) {
-    // Mientras sea un esqueleto lanza NoImplementadoError; implementado, debe
-    // devolver un Grafo de n vértices.
-    c.correr("generador/se_puede_llamar", [] {
-        try {
-            Grafo g = generar_grafo(10, 0.5, 1);
-            VERIFICAR(g.n_vertices() == 10);
-        } catch (const NoImplementadoError&) {
+    c.correr("generador/tamano_y_conexion", [] {
+        for (const double densidad : {0.0, 0.3, 1.0}) {
+            Grafo g = generar_grafo(12, densidad, 7);
+            VERIFICAR(g.n_vertices() == 12);
+            VERIFICAR(g.n_aristas() >= 11);
+            for (int v = 1; v < 12; ++v) {
+                VERIFICAR(alcanzable(g, 0, v));  // conexo
+            }
+        }
+        VERIFICAR(generar_grafo(12, 1.0, 7).n_aristas() == 66);
+        VERIFICAR(generar_grafo(1, 0.5, 7).n_aristas() == 0);
+    });
+    c.correr("generador/es_reproducible", [] {
+        const Grafo a = generar_grafo(40, 0.2, 99);
+        const Grafo b = generar_grafo(40, 0.2, 99);
+        const Grafo otra = generar_grafo(40, 0.2, 100);
+        VERIFICAR(a.aristas() == b.aristas());
+        VERIFICAR(a.aristas() != otra.aristas());
+    });
+    c.correr("generador/pesos_en_rango", [] {
+        for (const auto& [u, v, peso] : generar_grafo(30, 0.5, 3, 5, 9).aristas()) {
+            (void)u;
+            (void)v;
+            VERIFICAR(peso >= 5 && peso <= 9);
+        }
+    });
+    c.correr("generador/dirigido_fuertemente_conexo", [] {
+        Grafo g = generar_grafo(15, 0.1, 5, 1, 10, true);
+        VERIFICAR(g.dirigido());
+        for (int v = 1; v < 15; ++v) {
+            VERIFICAR(alcanzable(g, 0, v));
+            VERIFICAR(alcanzable(g, v, 0));
+        }
+    });
+    c.correr("generador/rechaza_parametros_invalidos", [] {
+        const auto lanza = [](auto f) {
+            try {
+                f();
+            } catch (const std::invalid_argument&) {
+                return true;
+            }
+            return false;
+        };
+        VERIFICAR(lanza([] { generar_grafo(0, 0.5, 1); }));
+        VERIFICAR(lanza([] { generar_grafo(5, 1.5, 1); }));
+        VERIFICAR(lanza([] { generar_grafo(5, 0.5, 1, 9, 1); }));
+    });
+}
+
+// ----------------------------------------------------------------------
+// Grafos aleatorios pequeños contra el oráculo exhaustivo
+// ----------------------------------------------------------------------
+inline void pruebas_aleatorias(Corredor& c, const std::string& nombre, Algoritmo algoritmo) {
+    c.correr("aleatorios/coincide_con_el_oraculo[" + nombre + "]", [algoritmo] {
+        for (int semilla = 1; semilla <= 120; ++semilla) {
+            const int n = 2 + semilla % 7;
+            const double densidad = (semilla % 3 == 0) ? 1.0 : (semilla % 3 == 1 ? 0.3 : 0.6);
+            const Grafo g = generar_grafo(n, densidad, static_cast<std::uint64_t>(semilla), 1, 20);
+            for (int o = 0; o < n; ++o) {
+                for (int d = 0; d < n; ++d) {
+                    const auto [dist, ruta] = algoritmo(g, o, d);
+                    VERIFICAR(dist == caminos_optimos(g, o, d).first);
+                    VERIFICAR(ruta.front() == o && ruta.back() == d);
+                    VERIFICAR(longitud_ruta(g, ruta) == dist);
+                }
+            }
         }
     });
 }
@@ -517,6 +596,7 @@ inline int ejecutar(const std::string& nombre, Algoritmo algoritmo) {
     pruebas_generador(c);
     pruebas_interfaz(c, nombre, algoritmo);
     pruebas_casos(c, nombre, algoritmo);
+    pruebas_aleatorias(c, nombre, algoritmo);
 
     std::cout << nombre << ": " << c.correctas << " correctas, " << c.fallos_esperados
               << " en fallo esperado (xfailed), " << c.fallos << " fallos\n";

@@ -94,3 +94,37 @@ Por ahora los tres son esqueletos que lanzan `NoImplementadoError`. `PesoNegativ
 **Alimenta:** informe, sección 2 (modelado).
 
 Se agregó un grafo de 55 municipios y 62 aristas, y se reemplazaron las 17 distancias provinciales por las rutas más cortas entre capitales en ese grafo. Los pesos municipales son estimaciones, no distancias oficiales. Este cambio deja sin vigencia las distancias y resultados de la red citados en las fases 1 y 2: ahora la red provincial tiene rutas empatadas, por lo que se cambiaron los casos de prueba para que la ruta esperada siga siendo única. Se agregaron dos pruebas sobre el grafo municipal. Resultado de `make test`: 76 correctas, 23 en fallo esperado y 0 fallos por algoritmo.
+
+---
+
+## Fases 3 a 8 condensadas: algoritmos, validación, complejidad, experimento, teoría e informe
+
+**Alimenta:** informe, secciones 1 y 3 a 10.
+
+Por falta de tiempo del usuario, se hicieron juntas, sin aprobación intermedia, las fases 3 a 8.
+
+### Qué se hizo
+
+- Se implementaron Dijkstra (montículo binario, corte al fijar el destino), Bellman-Ford (con corte anticipado y detección de ciclos negativos que afectan al par) y Floyd-Warshall (con matriz de siguientes para reconstruir la ruta). Se agregó un contador de operaciones para el experimento.
+- Se implementó el generador de grafos sintéticos (conexo, reproducible, con generador propio SplitMix64 para que dé el mismo grafo con cualquier compilador).
+- Se creó `grafos/programa.cpp`: consola interactiva, consulta directa, validación cruzada y experimento. Es un cuarto `.cpp`, una **desviación** de la regla de tres archivos, aceptada para no duplicar código; `CLAUDE.md` se actualizó.
+- `ALGORITMOS_SON_ESQUELETOS` pasó a `false`. Se agregaron pruebas del generador y 120 grafos aleatorios contra el oráculo exhaustivo.
+- Se redactaron las secciones 1 y 3 a 10 del informe y se actualizaron README, plan y bitácora.
+
+### Decisiones y por qué
+
+- **Bellman-Ford con corte anticipado:** es la práctica habitual y acelera mucho en la práctica, pero hace que lo medido quede por debajo del peor caso V·E; el informe lo explica.
+- **Ciclo negativo solo si afecta al par:** coincide con el contrato de la Fase 2. Bellman-Ford lo decide por alcanzabilidad desde los vértices que aún mejoran en la pasada V; Floyd-Warshall, con los k que tienen d[k][k] < 0.
+- **Floyd-Warshall medido hasta V = 800:** por Θ(V³), 1600 tardaría ≈ 8 veces más y 5000 varios minutos.
+- **TSP recortado** (era lo primero a recortar según el plan).
+
+### Verificación (resultados reales)
+
+- `make test`: 104 pruebas correctas y 0 fallos en cada algoritmo; validación cruzada con 0 discrepancias en 225 pares de provincias, 3025 de municipios, 66 276 de grafos aleatorios y 16 652 con pesos negativos (12 069 con ciclo negativo).
+- Experimento (≈ 6 s): 0 discrepancias de distancia entre los tres algoritmos; Floyd-Warshall hace exactamente V³ operaciones.
+
+### Pendiente
+
+- Fuente de las distancias de la red.
+- Revisión del informe por el equipo (en particular la longitud: 5 a 8 páginas) y su exportación a documento.
+- Fase 9: presentación y guía de ensayo.

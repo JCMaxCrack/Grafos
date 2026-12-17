@@ -2,26 +2,28 @@
 
 **Proyecto final integrador — Algoritmos y Complejidad**
 
-> Extensión objetivo del informe final: 5 a 8 páginas. Estado de cada sección al pie de este índice.
+> Extensión objetivo del informe final: 5 a 8 páginas.
 
 | # | Sección | Rúbrica | Fase | Estado |
 |---|---|---|---|---|
-| 1 | Introducción | Informe (5) | 8 | Pendiente |
+| 1 | Introducción | Informe (5) | 8 | **Escrita** |
 | 2 | Planteamiento y modelado del problema | Modelado (10) | 2 | **Escrita** |
-| 3 | Algoritmos y pseudocódigo | Diseño (15) | 3-4 | Pendiente |
-| 4 | Implementación y correctitud | Implementación (20) | 3-4 | Pendiente |
-| 5 | Complejidad temporal y espacial | Complejidad (20) | 5 | Pendiente |
-| 6 | Experimentación | Experimentación (15) | 6 | Pendiente |
-| 7 | P, NP y reducciones polinomiales | P/NP y computabilidad (10) | 7 | Pendiente |
-| 8 | Máquinas de Turing y computabilidad | P/NP y computabilidad (10) | 7 | Pendiente |
-| 9 | Ampliación: TSP recursivo (opcional) | — | 7 | Pendiente |
-| 10 | Conclusiones y limitaciones | Informe (5) | 8 | Pendiente |
+| 3 | Algoritmos y pseudocódigo | Diseño (15) | 3-4 | **Escrita** |
+| 4 | Implementación y correctitud | Implementación (20) | 3-4 | **Escrita** |
+| 5 | Complejidad temporal y espacial | Complejidad (20) | 5 | **Escrita** |
+| 6 | Experimentación | Experimentación (15) | 6 | **Escrita** |
+| 7 | P, NP y reducciones polinomiales | P/NP y computabilidad (10) | 7 | **Escrita** |
+| 8 | Máquinas de Turing y computabilidad | P/NP y computabilidad (10) | 7 | **Escrita** |
+| 9 | Ampliación: TSP recursivo (opcional) | — | 7 | No realizada (recortada) |
+| 10 | Conclusiones y limitaciones | Informe (5) | 8 | **Escrita** |
 
 ---
 
 ## 1. Introducción
 
-_Se redacta en la Fase 8, cuando ya existen resultados que resumir._
+Encontrar la ruta más corta entre dos puntos de una red vial es un problema clásico de optimización. Este trabajo lo resuelve para las 15 provincias del departamento de Santa Cruz (Bolivia) con tres algoritmos de caminos mínimos —**Dijkstra**, **Bellman-Ford** y **Floyd-Warshall**—, los compara en teoría (complejidad temporal y espacial) y en la práctica (mediciones sobre grafos sintéticos), y los sitúa en el marco de la teoría de la computación (P, NP y máquinas de Turing).
+
+La red es una versión simplificada: 15 capitales de provincia y 17 conexiones cuyas distancias provienen de un grafo de 55 municipios con pesos estimados, no oficiales. El código está en C++17 y todas las cifras de este informe salen de la ejecución real del repositorio (`make test`, `programa validar`, `programa experimento`).
 
 ---
 
@@ -148,36 +150,202 @@ Este apartado corresponde al **diseño y formulación de problemas computacional
 
 ## 3. Algoritmos y pseudocódigo
 
-_Fases 3 y 4._
+Los tres reciben el grafo, un origen y un destino y devuelven `{distancia, ruta}` (sección 2.4). Sea V el número de vértices y E el de aristas.
+
+### 3.1 Dijkstra
+
+Idea: se fija, de menor a mayor distancia, el vértice más cercano al origen aún no fijado y se relajan sus aristas. Exige pesos no negativos.
+
+```
+DIJKSTRA(G, s, t):
+    si G tiene alguna arista con peso < 0: error
+    dist[v] ← ∞ para todo v;  dist[s] ← 0;  padre[v] ← nulo
+    cola ← montículo mínimo con (0, s)
+    mientras cola no esté vacía:
+        (d, u) ← extraer mínimo
+        si d > dist[u]: continuar            // entrada desactualizada
+        si u = t: terminar                   // el destino ya está fijado
+        para cada (v, w) vecino de u:
+            si d + w < dist[v]:
+                dist[v] ← d + w;  padre[v] ← u;  insertar (dist[v], v)
+    si dist[t] = ∞: devolver (∞, [])
+    devolver (dist[t], ruta reconstruida con padre)
+```
+
+### 3.2 Bellman-Ford
+
+Idea: relajar todas las aristas V − 1 veces; un camino mínimo simple tiene a lo sumo V − 1 aristas. Si la pasada V aún mejora algo, hay un ciclo negativo.
+
+```
+BELLMAN-FORD(G, s, t):
+    dist[v] ← ∞;  dist[s] ← 0
+    repetir V − 1 veces (o hasta que una pasada no cambie nada):
+        para cada arista (u, v, w): relajar(u → v)   // y (v → u) si no es dirigido
+    si la pasada sigue cambiando:                    // ciclo negativo alcanzable
+        marcar los vértices que aún mejoran y todo lo alcanzable desde ellos
+        si t está marcado: error (ciclo negativo)
+    si dist[t] = ∞: devolver (∞, [])
+    devolver (dist[t], ruta con padre)
+```
+
+Una arista negativa en un grafo no dirigido es ya un ciclo negativo (ir y volver).
+
+### 3.3 Floyd-Warshall
+
+Idea (programación dinámica): d_k[i][j] es la menor distancia de i a j usando solo los vértices 0..k−1 como intermedios. Calcula todos los pares.
+
+```
+FLOYD-WARSHALL(G, s, t):
+    d ← matriz de adyacencia (0 en la diagonal, ∞ sin arista);  sig[i][j] ← j si hay arista
+    para k de 0 a V−1:
+        para i de 0 a V−1:
+            para j de 0 a V−1:
+                si d[i][k] + d[k][j] < d[i][j]:
+                    d[i][j] ← d[i][k] + d[k][j];  sig[i][j] ← sig[i][k]
+    si existe k con d[k][k] < 0, alcanzable desde s y que llega a t: error
+    si d[s][t] = ∞: devolver (∞, [])
+    devolver (d[s][t], ruta siguiendo sig desde s hasta t)
+```
+
+Como la interfaz es de un solo par, Floyd-Warshall calcula todos los pares y devuelve el pedido: por eso en la comparación se separan los costos de "un origen" y de "todos los pares" (sección 6).
+
+---
 
 ## 4. Implementación y correctitud
 
-_Fases 3 y 4._
+**Implementación.** Tres archivos `.cpp` (`grafos/algoritmos/`), uno por algoritmo, con la misma firma y las cabeceras compartidas `grafo.hpp` (lista de adyacencia), `errores.hpp` y `generador.hpp`. `grafos/programa.cpp` agrega la consola, la validación cruzada y el experimento. Se compila con `-Wall -Wextra -Wpedantic` sin advertencias.
+
+**Por qué son correctos (resumen).**
+- *Dijkstra*: invariante: cuando un vértice sale de la cola con distancia d, d es su distancia mínima; vale porque los pesos son ≥ 0 y cualquier otro camino al vértice pasa por uno aún sin fijar, de distancia ≥ d. Con un peso negativo el invariante falla, por eso se rechaza la entrada.
+- *Bellman-Ford*: tras la pasada i, dist[v] ≤ la menor longitud de un camino al vértice v con a lo sumo i aristas (inducción en i). Sin ciclos negativos los caminos mínimos son simples (≤ V−1 aristas), así que V−1 pasadas bastan; si la pasada V aún mejora, existe un ciclo negativo.
+- *Floyd-Warshall*: inducción en k sobre d_k[i][j]: el mejor camino con intermedios en {0..k} o bien no usa k (d_{k−1}[i][j]) o bien pasa por k una vez (d_{k−1}[i][k] + d_{k−1}[k][j]). Un ciclo negativo hace d[k][k] < 0.
+
+**Verificación ejecutada** (`make test`):
+
+| Prueba | Resultado |
+|---|---|
+| Pruebas por algoritmo (grafo, datos, generador, 23 casos con respuesta conocida, 120 grafos aleatorios contra un oráculo exhaustivo independiente) | 104 correctas, 0 fallos, en cada uno de los 3 |
+| Validación cruzada, provincias 15×15 | 225 pares, 0 discrepancias |
+| Validación cruzada, municipios 55×55 | 3025 pares, 0 discrepancias |
+| 200 grafos aleatorios (dirigidos y no dirigidos), los 3 algoritmos, distancia y ruta válida | 66 276 pares, 0 discrepancias |
+| Pesos negativos, 200 grafos dirigidos, Bellman-Ford contra Floyd-Warshall | 16 652 pares (12 069 con ciclo negativo detectado), 0 discrepancias |
+
+Además de la distancia se comprueba que la ruta devuelta existe en el grafo y que sus pesos suman exactamente la distancia. Casos límite cubiertos: origen = destino (0 km), sin conexión (∞), nodos inválidos, pesos negativos (Dijkstra los rechaza) y ciclos negativos (Bellman-Ford y Floyd-Warshall los detectan solo si afectan al par pedido).
+
+---
 
 ## 5. Complejidad temporal y espacial
 
-_Fase 5._
+V = vértices, E = aristas. Todas las cotas son para la implementación del repositorio (lista de adyacencia).
+
+| Algoritmo | Tiempo, peor caso | Tiempo, mejor caso | Memoria adicional |
+|---|---|---|---|
+| Dijkstra (montículo binario) | O((V + E) log V) | Ω(1) (origen = destino); en general Ω(V) si recorre el grafo | O(V + E)* |
+| Bellman-Ford | O(V·E) | Ω(E) (una pasada sin cambios con corte anticipado) | O(V) (+ copia de las aristas, O(E)) |
+| Floyd-Warshall | Θ(V³) | Θ(V³) (no depende de los datos) | Θ(V²) (distancias + siguiente) |
+
+\* La cola con entradas repetidas puede llegar a E elementos; como log E ≤ 2 log V, el tiempo sigue siendo O((V + E) log V).
+
+**Lista frente a matriz de adyacencia.** La lista ocupa Θ(V + E) y la matriz Θ(V²); en la red real (15 nodos, 17 aristas) la lista guarda 34 entradas y la matriz 225. Con matriz, Dijkstra pasa a O(V²) (cola como arreglo) y Bellman-Ford a O(V³), porque recorrer las aristas obliga a mirar V² celdas. Floyd-Warshall usa la matriz por naturaleza.
+
+**Comparación justa.** Dijkstra y Bellman-Ford resuelven un origen; Floyd-Warshall, todos los pares. Para todos los pares, Dijkstra repetido V veces cuesta O(V(V + E) log V): en grafos dispersos (E ≈ V) es O(V² log V), asintóticamente mejor que V³; en grafos densos (E ≈ V²) se igualan salvo el factor log V. Bellman-Ford repetido sería O(V²·E), el peor de los tres.
+
+**Floyd-Warshall a gran escala.** Con V = 5000 son V³ = 1,25·10¹¹ operaciones y matrices de 25 millones de entradas (200 MB de `double`, más 100 MB de la matriz de siguientes): posible en C++ pero de varios minutos. Se decidió no medirlo (ver 6.1).
+
+---
 
 ## 6. Experimentación
 
-_Fase 6._
+### 6.1 Protocolo
+
+- **Datos:** grafos **sintéticos** (no son una red vial real), generados por `generar_grafo`: conexos, pesos enteros en [1, 100], reproducibles (generador SplitMix64 propio, misma semilla → mismo grafo en cualquier compilador). Semilla = 100·V + repetición.
+- **Tamaños:** V = 50, 100, 200, 400, 800 y 1600 (este solo en grafos dispersos).
+- **Densidad:** *dispersa* (grado medio 6, E ≈ 3V) y *densa* (25 % de las aristas posibles).
+- **Repeticiones:** 5 por tamaño (grafo y par origen-destino distintos), se reporta la **mediana**.
+- **Se mide:** tiempo (reloj `steady_clock`, `-O2`) y operaciones elementales (intentos de relajación en Dijkstra y Bellman-Ford; V² por cada k en Floyd-Warshall). Se comprueba además que los tres den la misma distancia: 0 discrepancias.
+- **Límite:** Floyd-Warshall se mide hasta V = 800 (402 ms dispersa, 601 ms densa); por Θ(V³), V = 1600 costaría ≈ 8 veces más y V = 5000 varios minutos, así que se omiten.
+- **Reproducir:** `make && ./build/programa experimento docs/experimentos > docs/experimentos/resumen.md && python3 docs/experimentos/graficar.py docs/experimentos`. Datos crudos en `docs/experimentos/resultados.csv`.
+
+### 6.2 Resultados (medianas, un par origen-destino)
+
+| Tipo | V | Dijkstra (ms) | Bellman-Ford (ms) | Floyd-Warshall (ms) | Ops. Dijkstra | Ops. Bellman-Ford | Ops. Floyd-Warshall |
+|---|---|---|---|---|---|---|---|
+| dispersa | 100 | 0,013 | 0,016 | 1,189 | 350 | 4 200 | 1 000 000 |
+| dispersa | 400 | 0,037 | 0,061 | 53,1 | 406 | 21 600 | 64 000 000 |
+| dispersa | 800 | 0,147 | 0,139 | 402,8 | 3 875 | 48 000 | 512 000 000 |
+| dispersa | 1600 | 0,368 | 0,266 | — | 7 376 | 96 000 | — |
+| densa | 100 | 0,036 | 0,034 | 1,700 | 1 406 | 12 380 | 1 000 000 |
+| densa | 400 | 0,654 | 0,537 | 83,3 | 26 560 | 239 400 | 64 000 000 |
+| densa | 800 | 3,009 | 2,515 | 601,0 | 128 868 | 958 800 | 512 000 000 |
+
+Tabla completa en `docs/experimentos/resumen.md`.
+
+![Tiempos](../experimentos/grafica_tiempos.png)
+
+![Operaciones](../experimentos/grafica_operaciones.png)
+
+### 6.3 Interpretación
+
+- **Floyd-Warshall coincide exactamente con la teoría:** las operaciones valen V³ (100³ = 10⁶; 800³ = 5,12·10⁸) y al duplicar V el tiempo se multiplica por ≈ 7-8. En escala log-log es una recta de pendiente 3.
+- **Dijkstra y Bellman-Ford son órdenes de magnitud más rápidos para un par**, pero no es una comparación equivalente: Floyd-Warshall responde los V² pares. Aun así, Dijkstra repetido V veces en el grafo disperso de 800 nodos costaría ≈ 800 × 0,147 ms ≈ 118 ms, frente a 403 ms de Floyd-Warshall: coincide con la predicción de que, en grafos dispersos, V ejecuciones de Dijkstra superan a V³. (Es una estimación con la mediana de un par.)
+- **Bellman-Ford se comportó mucho mejor que su peor caso V·E.** Con corte anticipado, en estos grafos aleatorios converge en unas 10 pasadas (≈ 10 · 2E operaciones: crece linealmente con E, no con V·E). El peor caso V·E exige grafos construidos a propósito (caminos mínimos de V − 1 aristas); no se midió.
+- **Dijkstra: el coste depende del par.** Las operaciones no crecen de forma regular (p. ej. 869 con V = 200 y 406 con V = 400) porque el algoritmo se detiene al fijar el destino: un destino cercano al origen explora poco. El crecimiento general sí es casi lineal en el grafo disperso y mayor en el denso, como predice O((V + E) log V). Al ser un solo par por tamaño y 5 repeticiones, la dispersión es grande.
+- **Dijkstra y Bellman-Ford, en tiempo, quedan parejos** (a veces gana uno, a veces el otro): con corte anticipado y pocas pasadas, el recorrido secuencial de un arreglo de aristas de Bellman-Ford compensa la cola de prioridad de Dijkstra.
+
+Lo que **no** coincide con la expectativa ingenua es la ventaja de Dijkstra sobre Bellman-Ford; se explica por lo anterior y no contradice las cotas teóricas, que son de peor caso.
+
+---
 
 ## 7. P, NP y reducciones polinomiales
 
-_Fase 7._
+**Clases.** **P** es el conjunto de problemas de decisión que una máquina de Turing determinista resuelve en tiempo polinomial; **NP**, los que una máquina no determinista resuelve en tiempo polinomial o, de forma equivalente, aquellos cuya solución se *verifica* en tiempo polinomial. P ⊆ NP; si P = NP sigue abierto. Un problema es **NP-completo** si está en NP y todo problema de NP se reduce a él en tiempo polinomial (A ≤ₚ B).
+
+**Camino mínimo está en P.** La versión de decisión —«¿existe un camino de s a t de longitud ≤ k?»— se resuelve con Dijkstra en O((V + E) log V) (o con Bellman-Ford en O(V·E) si hay pesos negativos): ambos son polinomiales en el tamaño de la entrada. Con pesos negativos y ciclos negativos conviene cuidado: pedir el camino mínimo *simple* (sin repetir vértices) sí es NP-difícil, y por eso los algoritmos del proyecto definen el resultado como error cuando un ciclo negativo afecta al par.
+
+**El problema del viajante (TSP) es NP-completo.** Versión de decisión: dadas las distancias entre n ciudades y un valor k, ¿existe un recorrido que visite cada ciudad una vez y vuelva al inicio con longitud ≤ k? Está en NP: un recorrido propuesto se verifica sumando n distancias. Es NP-difícil por reducción desde **CICLO HAMILTONIANO** (NP-completo):
+
+1. Dado un grafo G = (V, E) con n vértices, se construye un TSP con las mismas n ciudades y distancia 1 entre ciudades unidas por una arista de G y 2 en los demás pares.
+2. Se toma k = n.
+3. G tiene un ciclo hamiltoniano ⇔ existe un recorrido de longitud ≤ n (solo es posible usando n aristas de distancia 1).
+
+La construcción tarda O(n²), es polinomial, luego CICLO HAMILTONIANO ≤ₚ TSP.
+
+**Relación con el proyecto.** Ir de una provincia a otra por la ruta más corta es tratable (P); visitar *todas* las provincias en el menor recorrido es TSP. Con 15 capitales hay 14!/2 ≈ 4,4·10¹⁰ recorridos distintos: por eso no se resuelve probando todos y se necesitan heurísticas o programación dinámica exponencial (Held-Karp, O(n²·2ⁿ)).
+
+---
 
 ## 8. Máquinas de Turing y computabilidad
 
-_Fase 7._
+**Máquina de Turing.** Una máquina de Turing determinista es una tupla (Q, Σ, Γ, δ, q₀, q_acepta, q_rechaza): estados, alfabeto de entrada, alfabeto de cinta, función de transición δ(q, a) = (q′, b, mov) con mov ∈ {izquierda, derecha}, y estados inicial, de aceptación y de rechazo. Lee y escribe una cinta infinita con una cabeza. La **tesis de Church-Turing** afirma que todo lo calculable mediante un algoritmo se calcula con una máquina de Turing.
 
-## 9. Ampliación: TSP recursivo (opcional)
+**Camino mínimo es computable y decidible.** La versión de decisión («¿hay un camino de longitud ≤ k?») la decide una máquina de Turing que codifica el grafo en la cinta y simula cualquiera de los tres algoritmos; siempre se detiene, porque cada uno hace un número finito de pasos (V − 1 pasadas, V iteraciones de k, o V extracciones de la cola). Una simulación en una máquina de Turing cuesta a lo sumo un factor polinomial extra, así que la pertenencia a P no depende del modelo (tesis de Church-Turing extendida).
 
-_Fase 7. Es lo primero que se recorta si hay atraso._
+**Contraste: un problema indecidible.** El **problema de la parada** (¿se detiene la máquina M con la entrada w?) es indecidible: si existiera una máquina H que lo decidiera, se construiría D que, con entrada ⟨M⟩, ejecuta H(⟨M⟩, ⟨M⟩) y hace lo contrario de lo que H responde; D(⟨D⟩) llevaría a contradicción. Moraleja para el proyecto: hay problemas sin algoritmo (parada), problemas con algoritmo pero ineficientes, a falta de uno polinomial conocido (TSP, NP-completo) y problemas con algoritmo eficiente (caminos mínimos, en P). Los pesos negativos ilustran el límite fino: Dijkstra no es correcto con ellos, pero Bellman-Ford sí, a costa de pasar de O((V + E) log V) a O(V·E).
+
+---
+
+## 9. Ampliación
+
+_No realizada._ Por falta de tiempo se recortó el TSP recursivo contra vecino más cercano, que el plan marcaba como lo primero a recortar. La sección 7 explica el problema y su dificultad, pero no hay código ni mediciones de TSP en el repositorio.
+
+---
 
 ## 10. Conclusiones y limitaciones
 
-_Fase 8. Debe aclarar que la red es una versión simplificada._
+**Conclusiones.**
+- Los tres algoritmos están implementados, y coinciden en distancia en todos los pares probados (provincias, municipios, miles de grafos aleatorios), con rutas válidas y casos límite cubiertos.
+- La complejidad teórica se confirma en Floyd-Warshall (V³ exacto) y se aprecia en Dijkstra; Bellman-Ford rinde mejor que su peor caso en grafos aleatorios.
+- Elegir algoritmo depende del problema: un par de nodos y pesos no negativos → Dijkstra; pesos negativos o detección de ciclos negativos → Bellman-Ford; todos los pares en un grafo pequeño → Floyd-Warshall.
+
+**Limitaciones.**
+- La red es una **versión simplificada**: 15 capitales y 17 conexiones, esquema no a escala. Las distancias provienen del grafo de 55 municipios, cuyos pesos son **estimaciones, no oficiales**; falta documentar su fuente (pendiente del equipo).
+- Los experimentos usan grafos sintéticos, una sola máquina, un par origen-destino por repetición y 5 repeticiones; los tiempos absolutos dependen del equipo. No se midió el peor caso de Bellman-Ford ni la memoria (solo teórica), y Floyd-Warshall se midió hasta V = 800.
+- No se implementó el TSP (sección 9) ni se preparó la presentación; la defensa oral es individual y no la puede hacer el programa.
+
+---
 
 ## Referencias
 
-_Se completan en la Fase 8._
+- Cormen, Leiserson, Rivest y Stein. *Introduction to Algorithms* (capítulos de caminos mínimos y NP-completitud).
+- Sipser, M. *Introduction to the Theory of Computation* (máquinas de Turing, P, NP, indecidibilidad).
+- Código y datos de este repositorio: `grafos/`, `tests/`, `docs/experimentos/`.

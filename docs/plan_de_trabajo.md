@@ -11,18 +11,20 @@ Proyecto final de Algoritmos y Complejidad: rutas óptimas entre las 15 provinci
 - **El usuario aprueba el cierre** de cada fase antes de pasar a la siguiente.
 - Donde una tarea dependa de una decisión o un dato que solo el equipo tiene (por ejemplo, la fuente de las distancias), Claude lo deja señalado y lo avisa, sin inventarlo.
 
+> **Nota:** por falta de tiempo, las fases 3 a 8 se ejecutaron juntas en una sola entrega, sin aprobación intermedia. Ver la entrada correspondiente en la [bitácora](bitacora.md). El TSP (fase 7) se recortó y la fase 9 queda pendiente.
+
 ## Estado
 
 | Fase | Días | Tema | Estado |
 |---|---|---|---|
 | 1 | 1-2 | Modelo y grafo de la red | Completada |
 | 2 | 3 | Base común | **Completada** |
-| 3 | 4-5 | Implementación de los 3 algoritmos | Pendiente |
-| 4 | 6 | Integración y validación | Pendiente |
-| 5 | 7 | Complejidad teórica y diseño del experimento | Pendiente |
-| 6 | 8-9 | Experimentación | Pendiente |
-| 7 | 10 | Teoría avanzada y ampliación | Pendiente |
-| 8 | 11-12 | Informe final | Pendiente |
+| 3 | 4-5 | Implementación de los 3 algoritmos | **Completada** |
+| 4 | 6 | Integración y validación | **Completada** |
+| 5 | 7 | Complejidad teórica y diseño del experimento | **Completada** |
+| 6 | 8-9 | Experimentación | **Completada** |
+| 7 | 10 | Teoría avanzada y ampliación | **Completada** (TSP recortado) |
+| 8 | 11-12 | Informe final | **Completada** (pendiente de revisión del equipo) |
 | 9 | 13 | Presentación y defensa | Pendiente |
 
 ---
