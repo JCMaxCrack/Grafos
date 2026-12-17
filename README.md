@@ -31,7 +31,7 @@ Las fases 3 a 8 se hicieron de forma condensada en una sola entrega (ver la bit�
 Copia de `grafos/` y `tests/` (en `grafos2/` y `tests2/`) con los mismos datos, algoritmos y pruebas. Solo cambia lo visual:
 
 - **Orden de los nodos**: en ambos grafos (15 provincias y 55 municipios) los nodos van en orden alfabético por nombre (por ejemplo, Ascensión de Guarayos es el 0 y Santa Cruz de la Sierra el 12 en el grafo de provincias). Los pesos y las conexiones son los mismos.
-- **Colores de los grafos**: otra paleta (fondo crema, aristas verde azulado, capitales moradas, municipios coral y Santa Cruz en amarillo). Las imágenes están en `docs2/`; `docs2/generar_imagenes.py` las genera desde los datos de `grafos2/`.
+- **Dibujo y colores de los grafos**: dibujos nuevos en `docs2/`, no solo recoloreados. Provincias en disposición circular con los nodos en orden alfabético (cuadrados morados; Santa Cruz en amarillo). Municipios como árbol radial con Santa Cruz de la Sierra al centro y un anillo por salto (cuadrados morados las capitales, círculos coral los demás). Paleta distinta: fondo crema y aristas verde azulado. `docs2/generar_imagenes.py` los genera desde los datos de `grafos2/`.
 - **Salida de cada algoritmo**: la consola muestra la ruta de forma distinta según el algoritmo, con color propio si la terminal lo admite (`NO_COLOR=1` lo apaga, `GRAFOS_COLOR=1` lo fuerza): Dijkstra en cian con la ruta en cadena y marco doble; Bellman-Ford en amarillo con lista vertical de kilómetros acumulados; Floyd-Warshall en magenta con tabla de tramos.
 
 ```
