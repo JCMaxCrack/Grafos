@@ -2,7 +2,7 @@
 //
 // Cada caso fija el grafo, el par origen-destino y la respuesta esperada
 // {distancia, ruta}. Las respuestas se derivaron a mano y se contrastan con
-// un oráculo de fuerza bruta (tests2/oraculo.hpp) en tests2/pruebas.hpp.
+// un oráculo de fuerza bruta (tests/oraculo.hpp) en tests/pruebas.hpp.
 //
 // En ningún caso hay empates entre rutas óptimas, por lo que la ruta esperada es
 // única y se puede comparar exacta.
@@ -23,8 +23,8 @@
 #include <string>
 #include <vector>
 
-#include "grafos2/datos_santa_cruz.hpp"
-#include "grafos2/grafo.hpp"
+#include "grafos/datos_santa_cruz.hpp"
+#include "grafos/grafo.hpp"
 
 namespace grafos::pruebas {
 

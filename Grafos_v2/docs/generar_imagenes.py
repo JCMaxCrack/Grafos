@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Genera los dos grafos de la versión 2 (otra paleta y nodos en orden alfabético).
 
-Lee los datos de grafos2/datos_santa_cruz.hpp y grafos2/datos_municipios.hpp, así que
+Lee los datos de grafos/datos_santa_cruz.hpp y grafos/datos_municipios.hpp, así que
 los números de nodo de las imágenes son los mismos que usa el programa de la versión 2.
 Provincias: disposición circular, nodos en sentido horario desde arriba en orden de número
 (alfabético). Municipios: árbol radial con Santa Cruz de la Sierra al centro y un anillo por
 saltos de distancia. Ambas difieren de docs/, que dibuja el esquema geográfico.
 
-    python3 docs2/generar_imagenes.py        (requiere matplotlib)
+    python3 docs/generar_imagenes.py        (requiere matplotlib)
 """
 import math
 import re
@@ -122,17 +122,17 @@ def dibujar(nodos, aristas, capitales, titulo, pie, salida, lado, radio, fuente,
 
 
 def main():
-    prov, ar_prov = leer("grafos2/datos_santa_cruz.hpp", "NODOS", "ARISTAS")
-    mun, ar_mun = leer("grafos2/datos_municipios.hpp", "MUNICIPIOS", "ARISTAS_MUNICIPIOS")
+    prov, ar_prov = leer("grafos/datos_santa_cruz.hpp", "NODOS", "ARISTAS")
+    mun, ar_mun = leer("grafos/datos_municipios.hpp", "MUNICIPIOS", "ARISTAS_MUNICIPIOS")
     capitales = {c for _, c, _ in prov}
     dibujar(prov, ar_prov, capitales,
             "Red de las 15 provincias de Santa Cruz · V = 15, E = 17\nDisposición circular, nodos en orden alfabético. Pesos en km (estimados).",
             "Cuadrados morados: capitales de provincia; amarillo: Santa Cruz de la Sierra. Esquema no a escala.",
-            "docs2/grafo_provincias_santa_cruz_v2.png", 13, 520, 9, 8)
+            "docs/grafo_provincias_santa_cruz.png", 13, 520, 9, 8)
     dibujar(mun, ar_mun, capitales,
             "Red vial de 55 municipios de Santa Cruz (Bolivia) · V = 55, E = 62\nÁrbol radial desde Santa Cruz de la Sierra, nodos en orden alfabético. Pesos en km (estimados).",
             "Cuadrados: capitales de provincia; círculos coral: demás municipios; amarillo: Santa Cruz de la Sierra. Esquema no a escala.",
-            "docs2/grafo_municipios_santa_cruz_v2.png", 18, 190, 5, 4.5, radial=True)
+            "docs/grafo_municipios_santa_cruz.jpeg", 18, 190, 5, 4.5, radial=True)
 
 
 if __name__ == "__main__":

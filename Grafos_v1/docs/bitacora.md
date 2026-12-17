@@ -128,7 +128,3 @@ Por falta de tiempo del usuario, se hicieron juntas, sin aprobación intermedia,
 - Fuente de las distancias de la red.
 - Revisión del informe por el equipo (en particular la longitud: 5 a 8 páginas) y su exportación a documento.
 - Fase 9: presentación y guía de ensayo.
-
-## Versión 2 (grafos2/)
-
-Se duplicó el trabajo hecho en `grafos2/` y `tests2/`, junto a las carpetas originales, que no se tocaron. Diferencias respecto a la versión 1, y solo estas: (1) los nodos de los grafos de provincias y municipios están en orden alfabético y las aristas se renumeraron en consecuencia; (2) las imágenes de ambos grafos (`docs2/`) usan otra paleta y otra disposición: provincias en círculo y municipios en árbol radial desde Santa Cruz; (3) la consola muestra el resultado de cada algoritmo con un formato y color propios. Las funciones de los algoritmos no cambiaron. Tres pruebas dependían de los índices (`indice_de`, el cruce provincias-municipios y la llamada de interfaz) y se adaptaron para usar nombres. Evidencia: `make test2` da 104 correctas y 0 fallos en cada algoritmo y la validación cruzada es correcta.

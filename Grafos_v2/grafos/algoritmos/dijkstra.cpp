@@ -1,6 +1,6 @@
 // Dijkstra: camino mínimo desde un origen, solo con pesos no negativos.
 //
-// Contrato común en grafos2/algoritmos.hpp. Este archivo también genera el
+// Contrato común en grafos/algoritmos.hpp. Este archivo también genera el
 // ejecutable de pruebas de Dijkstra (ver Makefile). Con GRAFOS_SIN_MAIN
 // definido se omite el main para poder incluirlo desde programa.cpp.
 
@@ -8,9 +8,9 @@
 #include <limits>
 #include <queue>
 
-#include "grafos2/algoritmos.hpp"
+#include "grafos/algoritmos.hpp"
 #ifndef GRAFOS_SIN_MAIN
-#include "tests2/pruebas.hpp"
+#include "tests/pruebas.hpp"
 #endif
 
 namespace grafos {

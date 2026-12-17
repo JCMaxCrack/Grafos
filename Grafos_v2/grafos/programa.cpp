@@ -9,9 +9,9 @@
 // Incluye los tres algoritmos (sin sus main) para compilarlos en un solo ejecutable.
 
 #define GRAFOS_SIN_MAIN
-#include "grafos2/algoritmos/bellman_ford.cpp"
-#include "grafos2/algoritmos/dijkstra.cpp"
-#include "grafos2/algoritmos/floyd_warshall.cpp"
+#include "grafos/algoritmos/bellman_ford.cpp"
+#include "grafos/algoritmos/dijkstra.cpp"
+#include "grafos/algoritmos/floyd_warshall.cpp"
 
 #include <algorithm>
 #include <chrono>
@@ -31,9 +31,9 @@
 #define GRAFOS_ES_TERMINAL() (isatty(fileno(stdout)) != 0)
 #endif
 
-#include "grafos2/datos_municipios.hpp"
-#include "grafos2/datos_santa_cruz.hpp"
-#include "grafos2/generador.hpp"
+#include "grafos/datos_municipios.hpp"
+#include "grafos/datos_santa_cruz.hpp"
+#include "grafos/generador.hpp"
 
 using namespace grafos;
 

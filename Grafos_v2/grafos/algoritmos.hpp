@@ -16,7 +16,7 @@
 //   origen-destino                      -> CicloNegativoError.
 //
 // Cada algoritmo se define en su propio archivo:
-// grafos2/algoritmos/dijkstra.cpp, bellman_ford.cpp y floyd_warshall.cpp.
+// grafos/algoritmos/dijkstra.cpp, bellman_ford.cpp y floyd_warshall.cpp.
 
 #pragma once
 
@@ -25,8 +25,8 @@
 #include <utility>
 #include <vector>
 
-#include "grafos2/errores.hpp"
-#include "grafos2/grafo.hpp"
+#include "grafos/errores.hpp"
+#include "grafos/grafo.hpp"
 
 namespace grafos {
 

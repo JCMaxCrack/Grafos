@@ -1,0 +1,34 @@
+| Tipo | V | Algoritmo | Tiempo mediano (ms) | Operaciones medianas |
+|---|---|---|---|---|
+| dispersa | 50 | dijkstra | 0.006 | 182 |
+| dispersa | 50 | bellman_ford | 0.009 | 1800 |
+| dispersa | 50 | floyd_warshall | 0.224 | 125000 |
+| dispersa | 100 | dijkstra | 0.013 | 350 |
+| dispersa | 100 | bellman_ford | 0.016 | 4200 |
+| dispersa | 100 | floyd_warshall | 1.189 | 1000000 |
+| dispersa | 200 | dijkstra | 0.032 | 869 |
+| dispersa | 200 | bellman_ford | 0.028 | 8400 |
+| dispersa | 200 | floyd_warshall | 7.330 | 8000000 |
+| dispersa | 400 | dijkstra | 0.037 | 406 |
+| dispersa | 400 | bellman_ford | 0.061 | 21600 |
+| dispersa | 400 | floyd_warshall | 53.084 | 64000000 |
+| dispersa | 800 | dijkstra | 0.147 | 3875 |
+| dispersa | 800 | bellman_ford | 0.139 | 48000 |
+| dispersa | 800 | floyd_warshall | 402.824 | 512000000 |
+| dispersa | 1600 | dijkstra | 0.368 | 7376 |
+| dispersa | 1600 | bellman_ford | 0.266 | 96000 |
+| densa | 50 | dijkstra | 0.011 | 280 |
+| densa | 50 | bellman_ford | 0.013 | 3060 |
+| densa | 50 | floyd_warshall | 0.274 | 125000 |
+| densa | 100 | dijkstra | 0.036 | 1406 |
+| densa | 100 | bellman_ford | 0.034 | 12380 |
+| densa | 100 | floyd_warshall | 1.700 | 1000000 |
+| densa | 200 | dijkstra | 0.120 | 3454 |
+| densa | 200 | bellman_ford | 0.136 | 69650 |
+| densa | 200 | floyd_warshall | 11.524 | 8000000 |
+| densa | 400 | dijkstra | 0.654 | 26560 |
+| densa | 400 | bellman_ford | 0.537 | 239400 |
+| densa | 400 | floyd_warshall | 83.317 | 64000000 |
+| densa | 800 | dijkstra | 3.009 | 128868 |
+| densa | 800 | bellman_ford | 2.515 | 958800 |
+| densa | 800 | floyd_warshall | 600.983 | 512000000 |

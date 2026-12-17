@@ -32,13 +32,13 @@
 #include <utility>
 #include <vector>
 
-#include "grafos2/datos_municipios.hpp"
-#include "grafos2/algoritmos.hpp"
-#include "grafos2/datos_santa_cruz.hpp"
-#include "grafos2/generador.hpp"
-#include "grafos2/grafo.hpp"
-#include "tests2/casos_conocidos.hpp"
-#include "tests2/oraculo.hpp"
+#include "grafos/datos_municipios.hpp"
+#include "grafos/algoritmos.hpp"
+#include "grafos/datos_santa_cruz.hpp"
+#include "grafos/generador.hpp"
+#include "grafos/grafo.hpp"
+#include "tests/casos_conocidos.hpp"
+#include "tests/oraculo.hpp"
 
 namespace grafos::pruebas {
 

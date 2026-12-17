@@ -8,8 +8,8 @@
 #include <string>
 #include <vector>
 
-#include "grafos2/grafo.hpp"
-#include "grafos2/datos_santa_cruz.hpp"
+#include "grafos/grafo.hpp"
+#include "grafos/datos_santa_cruz.hpp"
 
 namespace grafos::datos {
 

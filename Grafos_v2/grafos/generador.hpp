@@ -12,8 +12,8 @@
 #include <utility>
 #include <vector>
 
-#include "grafos2/errores.hpp"
-#include "grafos2/grafo.hpp"
+#include "grafos/errores.hpp"
+#include "grafos/grafo.hpp"
 
 namespace grafos {
 
