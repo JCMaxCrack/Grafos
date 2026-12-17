@@ -32,6 +32,7 @@
 #include <utility>
 #include <vector>
 
+#include "grafos/datos_municipios.hpp"
 #include "grafos/algoritmos.hpp"
 #include "grafos/datos_santa_cruz.hpp"
 #include "grafos/generador.hpp"
@@ -321,22 +322,22 @@ inline void pruebas_datos(Corredor& c) {
         using Par = std::set<std::string>;
         const std::map<Par, int> esperado = {
             {{"Santa Cruz de la Sierra", "Warnes"}, 30},
-            {{"Santa Cruz de la Sierra", "Portachuelo"}, 73},
-            {{"Santa Cruz de la Sierra", "Ascensión de Guarayos"}, 296},
-            {{"Santa Cruz de la Sierra", "Concepción"}, 290},
-            {{"Santa Cruz de la Sierra", "San Ignacio de Velasco"}, 370},
-            {{"Santa Cruz de la Sierra", "San José de Chiquitos"}, 266},
-            {{"Santa Cruz de la Sierra", "Samaipata"}, 120},
-            {{"Santa Cruz de la Sierra", "Lagunillas"}, 277},
+            {{"Santa Cruz de la Sierra", "San Ignacio de Velasco"}, 475},
+            {{"Santa Cruz de la Sierra", "San José de Chiquitos"}, 330},
+            {{"Santa Cruz de la Sierra", "Portachuelo"}, 71},
+            {{"Santa Cruz de la Sierra", "Lagunillas"}, 279},
+            {{"Santa Cruz de la Sierra", "Samaipata"}, 110},
+            {{"Santa Cruz de la Sierra", "Concepción"}, 329},
+            {{"Santa Cruz de la Sierra", "Ascensión de Guarayos"}, 333},
             {{"Warnes", "Montero"}, 22},
+            {{"San Ignacio de Velasco", "San José de Chiquitos"}, 216},
+            {{"San Ignacio de Velasco", "Concepción"}, 146},
+            {{"San Ignacio de Velasco", "San Matías"}, 341},
+            {{"Buena Vista", "Portachuelo"}, 31},
+            {{"San José de Chiquitos", "Puerto Suárez"}, 420},
             {{"Portachuelo", "Montero"}, 19},
-            {{"Portachuelo", "Buena Vista"}, 31},
-            {{"Concepción", "San Ignacio de Velasco"}, 171},
-            {{"San Ignacio de Velasco", "San Matías"}, 301},
-            {{"San Ignacio de Velasco", "San José de Chiquitos"}, 207},
-            {{"San José de Chiquitos", "Puerto Suárez"}, 365},
-            {{"Samaipata", "Comarapa"}, 120},
-            {{"Samaipata", "Vallegrande"}, 119},
+            {{"Vallegrande", "Samaipata"}, 78},
+            {{"Samaipata", "Comarapa"}, 95},
         };
         const auto nombres = datos::nombres();
         std::map<Par, int> real;
@@ -344,6 +345,20 @@ inline void pruebas_datos(Corredor& c) {
             real[{nombres[static_cast<std::size_t>(u)], nombres[static_cast<std::size_t>(v)]}] = static_cast<int>(km);
         }
         VERIFICAR(real == esperado);
+    });
+
+    c.correr("datos/grafo_de_municipios", [] {
+        const Grafo g = datos::construir_grafo_municipios();
+        VERIFICAR(g.n_vertices() == 55);
+        VERIFICAR(g.n_aristas() == 62);
+    });
+
+    c.correr("datos/provincias_coinciden_con_municipios", [] {
+        // Cada arista provincial mide lo mismo que la ruta más corta municipal.
+        const Grafo g = datos::construir_grafo_municipios();
+        for (const auto& a : datos::ARISTAS) {
+            VERIFICAR(caminos_optimos(g, a.u, a.v).first == a.km);
+        }
     });
 
     c.correr("datos/indice_de", [] {

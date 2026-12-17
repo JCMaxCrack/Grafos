@@ -57,9 +57,9 @@ Claude hace:
 - Pseudocódigo y código de Floyd-Warshall.
 - Pruebas unitarias de cada algoritmo con resultados verificados a mano. Los casos ya están definidos en la Fase 2; ejemplos con el grafo actual:
   - Santa Cruz → Montero = 52 km, por Warnes.
-  - Santa Cruz → San Ignacio = 370 km, directa.
-  - Concepción → San José = 378 km, por San Ignacio.
-  - Puerto Suárez → San Matías = 873 km.
+  - Santa Cruz → Concepción = 329 km, directa.
+  - Concepción → San José = 362 km, por San Ignacio.
+  - Puerto Suárez → San Matías = 977 km.
   - Origen = destino = 0 km.
   - Un nodo aislado, para probar el caso sin conexión.
 - Pone en `false` la constante `ALGORITMOS_SON_ESQUELETOS` de `tests/pruebas.hpp`, que deja de ser necesaria al implementar los algoritmos: los casos pasan de "fallo esperado" a pruebas normales.

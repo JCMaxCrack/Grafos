@@ -37,7 +37,9 @@ Se formula como un problema de **camino mínimo en un grafo ponderado**: la red 
 
 La red es **simplificada**: no reproduce el mapa vial completo, sino 15 nodos y 17 conexiones directas entre capitales de provincia, con distancias en kilómetros. El esquema no está a escala (ver Figura 1). Los grafos sintéticos que se usarán en la experimentación (sección 6) son **datos de prueba**, no una red vial real, y se identificarán como tales.
 
-> **Pendiente para el equipo:** documentar la fuente de las distancias (mapa, servicio o tabla de referencia) antes de la versión final.
+Las distancias salen de un segundo grafo de 55 municipios y 62 aristas (`grafos/datos_municipios.hpp`, Figura 2): cada arista provincial es la ruta más corta entre ambas capitales en ese grafo. Los pesos municipales son **estimaciones** (línea recta entre coordenadas aproximadas × 1,25, salvo 4 aristas del grafo de provincias anterior), no distancias viales oficiales. No se incluye Charagua Iyambae (autonomía indígena).
+
+![Figura 2. Red simplificada de 55 municipios](../grafo_municipios_santa_cruz.jpeg)
 
 ![Figura 1. Red vial simplificada de las 15 provincias de Santa Cruz](../grafo_provincias_santa_cruz.png)
 
@@ -66,22 +68,22 @@ La red es **simplificada**: no reproduce el mapa vial completo, sino 15 nodos y 
 | Arista | Conexión | km |
 |---|---|---:|
 | 0 – 1 | Santa Cruz de la Sierra – Warnes | 30 |
-| 0 – 2 | Santa Cruz de la Sierra – San Ignacio de Velasco | 370 |
-| 0 – 4 | Santa Cruz de la Sierra – San José de Chiquitos | 266 |
-| 0 – 5 | Santa Cruz de la Sierra – Portachuelo | 73 |
-| 0 – 6 | Santa Cruz de la Sierra – Lagunillas | 277 |
-| 0 – 8 | Santa Cruz de la Sierra – Samaipata | 120 |
-| 0 – 10 | Santa Cruz de la Sierra – Concepción | 290 |
-| 0 – 14 | Santa Cruz de la Sierra – Ascensión de Guarayos | 296 |
+| 0 – 2 | Santa Cruz de la Sierra – San Ignacio de Velasco | 475 |
+| 0 – 4 | Santa Cruz de la Sierra – San José de Chiquitos | 330 |
+| 0 – 5 | Santa Cruz de la Sierra – Portachuelo | 71 |
+| 0 – 6 | Santa Cruz de la Sierra – Lagunillas | 279 |
+| 0 – 8 | Santa Cruz de la Sierra – Samaipata | 110 |
+| 0 – 10 | Santa Cruz de la Sierra – Concepción | 329 |
+| 0 – 14 | Santa Cruz de la Sierra – Ascensión de Guarayos | 333 |
 | 1 – 9 | Warnes – Montero | 22 |
-| 2 – 4 | San Ignacio de Velasco – San José de Chiquitos | 207 |
-| 2 – 10 | San Ignacio de Velasco – Concepción | 171 |
-| 2 – 11 | San Ignacio de Velasco – San Matías | 301 |
+| 2 – 4 | San Ignacio de Velasco – San José de Chiquitos | 216 |
+| 2 – 10 | San Ignacio de Velasco – Concepción | 146 |
+| 2 – 11 | San Ignacio de Velasco – San Matías | 341 |
 | 3 – 5 | Buena Vista – Portachuelo | 31 |
-| 4 – 13 | San José de Chiquitos – Puerto Suárez | 365 |
+| 4 – 13 | San José de Chiquitos – Puerto Suárez | 420 |
 | 5 – 9 | Portachuelo – Montero | 19 |
-| 7 – 8 | Vallegrande – Samaipata | 119 |
-| 8 – 12 | Samaipata – Comarapa | 120 |
+| 7 – 8 | Vallegrande – Samaipata | 78 |
+| 8 – 12 | Samaipata – Comarapa | 95 |
 
 Los mismos datos están codificados en `grafos/datos_santa_cruz.hpp`, y una prueba automática (en `tests/pruebas.hpp`) comprueba que coinciden con esta tabla.
 
@@ -118,7 +120,7 @@ std::pair<double, std::vector<int>> algoritmo(const Grafo& grafo, int origen, in
 - No hay lazos (aristas de un nodo a sí mismo) ni aristas repetidas entre el mismo par de nodos.
 - Los pesos son números finitos. En la red real son enteros positivos. Se admiten pesos negativos únicamente en grafos de prueba, para contrastar Bellman-Ford con Dijkstra.
 - Representación: **lista de adyacencia**. La red es dispersa (E = 17 frente a V² = 225 pares posibles), por lo que la lista guarda 2E = 34 entradas y una matriz guardaría 225. Para Floyd-Warshall y para la comparación de memoria de la sección 5 se ofrece también la conversión a matriz de adyacencia.
-- Si dos rutas empatan en distancia, cualquiera es válida. Las pruebas comparan la distancia, y la ruta exacta solo en casos sin empate (en la red real no hay empates entre rutas óptimas).
+- Si dos rutas empatan en distancia, cualquiera es válida. La red de provincias tiene empates (por ejemplo, Santa Cruz – Portachuelo: 71 km directa o por Warnes y Montero); los casos que comparan la ruta exacta usan solo pares sin empate.
 
 ### 2.6 Casos límite y comportamiento definido
 
@@ -128,7 +130,7 @@ std::pair<double, std::vector<int>> algoritmo(const Grafo& grafo, int origen, in
 | Sin conexión (nodo aislado u otra componente) | `{inf, {}}` | Informar que no hay ruta, sin fallar. |
 | Nodo fuera de rango | `std::invalid_argument` | Validación de entradas. |
 | Grafo de un solo nodo | `{0, {0}}` | Tamaño mínimo. |
-| La arista directa no es el mejor camino (p. ej. Santa Cruz → Portachuelo: 73 km directa, 71 km por Warnes y Montero) | La ruta de menor distancia, no la de menos aristas | El objetivo es la distancia, no la cantidad de saltos. |
+| La arista directa no es el mejor camino (grafo de prueba en triángulo) | La ruta de menor distancia, no la de menos aristas | El objetivo es la distancia, no la cantidad de saltos. |
 | Grafo dirigido, destino solo alcanzable "hacia atrás" | `{inf, {}}` | Respeta el sentido de las aristas. |
 | Peso negativo y Dijkstra | `PesoNegativoError` | Dijkstra solo es correcto con pesos no negativos. |
 | Peso negativo sin ciclo negativo, con Bellman-Ford o Floyd-Warshall | Distancia correcta | Estos algoritmos sí admiten pesos negativos. |

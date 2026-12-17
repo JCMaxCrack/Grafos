@@ -2,7 +2,9 @@
 
 Proyecto final de Algoritmos y Complejidad. Encuentra el camino de menor distancia entre dos provincias del departamento de Santa Cruz (Bolivia) con tres algoritmos de caminos mínimos: **Dijkstra**, **Bellman-Ford** y **Floyd-Warshall**. Se compara su complejidad teórica con mediciones en grafos sintéticos. Está escrito en **C++17**.
 
-La red es una versión **simplificada**: 15 nodos (capitales de provincia) y 17 aristas con distancias en km. El esquema no está a escala.
+La red es una versión **simplificada**: 15 nodos (capitales de provincia) y 17 aristas con distancias en km. El esquema no está a escala. Sus distancias son las rutas más cortas entre capitales en un segundo grafo de **55 municipios** y 62 aristas, con pesos estimados (no oficiales).
+
+[![Red de 55 municipios](docs/grafo_municipios_santa_cruz.jpeg)](docs/grafo_municipios_santa_cruz.jpeg)
 
 [![Red vial de las 15 provincias](docs/grafo_provincias_santa_cruz.png)](docs/grafo_provincias_santa_cruz.png)
 
@@ -35,9 +37,9 @@ make test
 Compila los tres ejecutables en `build/` y corre las pruebas de cada algoritmo. Resultado esperado en la Fase 2: sin fallos, y los casos que ejercitan los algoritmos figuran como `xfailed` (fallo esperado hasta la Fase 3):
 
 ```
-dijkstra: 74 correctas, 23 en fallo esperado (xfailed), 0 fallos
-bellman_ford: 74 correctas, 23 en fallo esperado (xfailed), 0 fallos
-floyd_warshall: 74 correctas, 23 en fallo esperado (xfailed), 0 fallos
+dijkstra: 76 correctas, 23 en fallo esperado (xfailed), 0 fallos
+bellman_ford: 76 correctas, 23 en fallo esperado (xfailed), 0 fallos
+floyd_warshall: 76 correctas, 23 en fallo esperado (xfailed), 0 fallos
 ```
 
 Sin `make` (por ejemplo, en Windows con MinGW), cada algoritmo se compila por separado desde la raíz del repositorio:
@@ -55,6 +57,7 @@ El código fuente son **tres archivos `.cpp`, uno por algoritmo**. Lo que compar
 grafos/
   grafo.hpp              clase Grafo (lista de adyacencia, conversión a matriz)
   datos_santa_cruz.hpp   las 15 provincias y 17 aristas de la red
+  datos_municipios.hpp   los 55 municipios y 62 aristas
   errores.hpp            PesoNegativoError, CicloNegativoError, NoImplementadoError
   generador.hpp          generador de grafos sintéticos (esqueleto, Fase 5)
   algoritmos.hpp         tipos y firma común de los 3 algoritmos

@@ -3,8 +3,8 @@
 // Es el grafo de docs/grafo_provincias_santa_cruz.png:
 //
 // * Nodos: capital de cada provincia (numeradas 0-14).
-// * Aristas: conexión vial directa entre capitales, no dirigida.
-// * Peso: distancia en kilómetros.
+// * Aristas: conexión entre capitales, no dirigida.
+// * Peso: kilómetros de la ruta más corta en datos_municipios.hpp (estimados).
 //
 // IMPORTANTE: es una red SIMPLIFICADA, no el mapa vial completo. El esquema del
 // grafo está "no a escala" y solo incluye 17 conexiones.
@@ -23,7 +23,7 @@ namespace grafos::datos {
 inline const std::string UNIDAD = "km";
 
 // Pendiente de confirmar por el equipo: de dónde salen las distancias.
-inline const std::string FUENTE = "Red simplificada del proyecto (fuente de las distancias por documentar).";
+inline const std::string FUENTE = "Rutas más cortas entre capitales en el grafo de municipios (distancias estimadas, no oficiales).";
 
 struct Nodo {
     int indice;
@@ -59,22 +59,22 @@ inline const std::vector<Nodo> NODOS = {
 // (nodo u, nodo v, kilómetros)
 inline const std::vector<AristaDato> ARISTAS = {
     {0, 1, 30},
-    {0, 2, 370},
-    {0, 4, 266},
-    {0, 5, 73},
-    {0, 6, 277},
-    {0, 8, 120},
-    {0, 10, 290},
-    {0, 14, 296},
+    {0, 2, 475},
+    {0, 4, 330},
+    {0, 5, 71},
+    {0, 6, 279},
+    {0, 8, 110},
+    {0, 10, 329},
+    {0, 14, 333},
     {1, 9, 22},
-    {2, 4, 207},
-    {2, 10, 171},
-    {2, 11, 301},
+    {2, 4, 216},
+    {2, 10, 146},
+    {2, 11, 341},
     {3, 5, 31},
-    {4, 13, 365},
+    {4, 13, 420},
     {5, 9, 19},
-    {7, 8, 119},
-    {8, 12, 120},
+    {7, 8, 78},
+    {8, 12, 95},
 };
 
 // Atajo con los nombres de las capitales, por índice.

@@ -86,3 +86,11 @@ Por ahora los tres son esqueletos que lanzan `NoImplementadoError`. `PesoNegativ
 
 - Fuente de las distancias de la red.
 - Implementar los algoritmos, que se hace en la fase siguiente.
+
+---
+
+## Ajuste de datos: grafo de municipios
+
+**Alimenta:** informe, sección 2 (modelado).
+
+Se agregó un grafo de 55 municipios y 62 aristas, y se reemplazaron las 17 distancias provinciales por las rutas más cortas entre capitales en ese grafo. Los pesos municipales son estimaciones, no distancias oficiales. Este cambio deja sin vigencia las distancias y resultados de la red citados en las fases 1 y 2: ahora la red provincial tiene rutas empatadas, por lo que se cambiaron los casos de prueba para que la ruta esperada siga siendo única. Se agregaron dos pruebas sobre el grafo municipal. Resultado de `make test`: 76 correctas, 23 en fallo esperado y 0 fallos por algoritmo.
