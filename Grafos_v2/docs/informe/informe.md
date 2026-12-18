@@ -13,7 +13,7 @@
 | 5 | Complejidad temporal y espacial | Complejidad (20) | 5 | **Escrita** |
 | 6 | Experimentación | Experimentación (15) | 6 | **Escrita** |
 | 7 | P, NP y reducciones polinomiales | P/NP y computabilidad (10) | 7 | **Escrita** |
-| 8 | Máquinas de Turing y computabilidad | P/NP y computabilidad (10) | 7 | **Escrita** |
+| 8 | Máquinas de Turing y computabilidad (con máquina para JFLAP) | P/NP y computabilidad (10) | 7 | **Escrita** |
 | 9 | Ampliación: TSP recursivo (opcional) | — | 7 | No realizada (recortada) |
 | 10 | Conclusiones y limitaciones | Informe (5) | 8 | **Escrita** |
 
@@ -23,7 +23,7 @@
 
 Encontrar la ruta más corta entre dos puntos de una red vial es un problema clásico de optimización. Este trabajo lo resuelve para las 15 provincias del departamento de Santa Cruz (Bolivia) con tres algoritmos de caminos mínimos —**Dijkstra**, **Bellman-Ford** y **Floyd-Warshall**—, los compara en teoría (complejidad temporal y espacial) y en la práctica (mediciones sobre grafos sintéticos), y los sitúa en el marco de la teoría de la computación (P, NP y máquinas de Turing).
 
-La red es una versión simplificada: 15 capitales de provincia y 17 conexiones cuyas distancias provienen de un grafo de 55 municipios con pesos estimados, no oficiales. El código está en C++17 y todas las cifras de este informe salen de la ejecución real del repositorio (`make test`, `programa validar`, `programa experimento`).
+La red es una versión simplificada: 15 capitales de provincia y 17 conexiones cuyas distancias provienen de un grafo de 55 municipios y 62 aristas (sección 2.2.1) con pesos estimados, no oficiales; ese grafo de municipios también se usa para validar los algoritmos (3025 pares, sección 4). El código está en C++17 y todas las cifras de este informe salen de la ejecución real del repositorio (`make test`, `programa validar`, `programa experimento`).
 
 ---
 
@@ -39,11 +39,9 @@ Se formula como un problema de **camino mínimo en un grafo ponderado**: la red 
 
 La red es **simplificada**: no reproduce el mapa vial completo, sino 15 nodos y 17 conexiones directas entre capitales de provincia, con distancias en kilómetros. El esquema no está a escala (ver Figura 1). Los grafos sintéticos que se usarán en la experimentación (sección 6) son **datos de prueba**, no una red vial real, y se identificarán como tales.
 
-Las distancias salen de un segundo grafo de 55 municipios y 62 aristas (`grafos/datos_municipios.hpp`, Figura 2): cada arista provincial es la ruta más corta entre ambas capitales en ese grafo. Los pesos municipales son **estimaciones** (línea recta entre coordenadas aproximadas × 1,25, salvo 4 aristas del grafo de provincias anterior), no distancias viales oficiales. No se incluye Charagua Iyambae (autonomía indígena).
+Las distancias salen de un segundo grafo de 55 municipios y 62 aristas (`grafos/datos_municipios.hpp`, Figura 2, descrito en la sección 2.2.1): cada arista provincial es la ruta más corta entre ambas capitales en ese grafo. Los pesos municipales son **estimaciones** (línea recta entre coordenadas aproximadas × 1,25, salvo 4 aristas del grafo de provincias anterior), no distancias viales oficiales. No se incluye Charagua Iyambae (autonomía indígena).
 
-![Figura 2. Red simplificada de 55 municipios](../grafo_municipios_santa_cruz.jpeg)
-
-![Figura 1. Red vial simplificada de las 15 provincias de Santa Cruz](../grafo_provincias_santa_cruz.png)
+![Figura 1. Red vial simplificada de las 15 provincias de Santa Cruz, en disposición circular con los nodos en orden alfabético](../grafo_provincias_santa_cruz.png)
 
 **Nodos** (capital de cada provincia, numerados en orden alfabético):
 
@@ -88,6 +86,182 @@ Las distancias salen de un segundo grafo de 55 municipios y 62 aristas (`grafos/
 | 12 – 14 | Santa Cruz de la Sierra – Warnes | 30 |
 
 Los mismos datos están codificados en `grafos/datos_santa_cruz.hpp`, y una prueba automática (en `tests/pruebas.hpp`) comprueba que coinciden con esta tabla.
+
+### 2.2.1 El grafo de 55 municipios (fuente de las distancias)
+
+Además del grafo de provincias, el proyecto modela un **segundo grafo más fino, el de los 55 municipios** del departamento (`grafos/datos_municipios.hpp`, Figura 2). Es la fuente de todas las distancias del grafo de provincias y, con 55 nodos, sirve también como segundo caso real de mayor tamaño para probar los algoritmos.
+
+![Figura 2. Red vial de 55 municipios, dibujada como árbol radial desde Santa Cruz de la Sierra: cuadrados morados son capitales de provincia y círculos coral los demás municipios](../grafo_municipios_santa_cruz.jpeg)
+
+**Características.**
+
+| Propiedad | Valor |
+|---|---|
+| Tipo | Grafo ponderado **no dirigido**, pesos en kilómetros |
+| Nodos V | 55: las 15 capitales de provincia y 40 municipios más |
+| Aristas E | 62 conexiones viales directas |
+| Conectividad | Conexo: hay ruta entre cualquier par de municipios |
+| Grado | Máximo 4; la red es casi un árbol (E − V + 1 = 8 ciclos independientes) |
+| Suma de pesos | 3669 km |
+| Representación | La misma lista de adyacencia (`grafo.hpp`) y los mismos tres algoritmos que el grafo de provincias |
+
+Los nodos están numerados en **orden alfabético por nombre** (en esta versión las capitales de provincia no ocupan los primeros índices). Están representadas las 15 provincias (Cordillera y Ñuflo de Chávez con 6 municipios cada una; Ángel Sandoval, con 1). No se incluye Charagua Iyambae (autonomía indígena).
+
+**Origen de los pesos.** Son **estimaciones**: distancia en línea recta entre coordenadas aproximadas multiplicada por 1,25 (se supone que la carretera real es un 25 % más larga que la línea recta), salvo 4 aristas tomadas del grafo de provincias anterior. No son distancias viales oficiales. Esta limitación afecta a todo el proyecto, porque el grafo de provincias hereda estos pesos (sección 10).
+
+**Cómo se obtiene el grafo de provincias a partir de él.** Cada una de las 17 aristas del grafo de provincias pesa lo mismo que la **ruta más corta entre ambas capitales en el grafo de municipios**. De las 17, 6 coinciden con una arista municipal directa y las demás pasan por municipios intermedios:
+
+| Arista provincial | Conexión | Ruta en el grafo de municipios | km |
+|---|---|---|---:|
+| 0 – 12 | Ascensión de Guarayos – Santa Cruz de la Sierra | Ascensión de Guarayos → El Puente → San Julián → Pailón → Cotoca → Santa Cruz de la Sierra | 333 |
+| 1 – 6 | Buena Vista – Portachuelo | Buena Vista → Portachuelo | 31 |
+| 2 – 8 | Comarapa – Samaipata | Comarapa → Pampa Grande → Mairana → Samaipata | 95 |
+| 3 – 9 | Concepción – San Ignacio de Velasco | Concepción → San Ignacio de Velasco | 146 |
+| 3 – 12 | Concepción – Santa Cruz de la Sierra | Concepción → San Javier → San Ramón → San Julián → Pailón → Cotoca → Santa Cruz de la Sierra | 329 |
+| 4 – 12 | Lagunillas – Santa Cruz de la Sierra | Lagunillas → Gutiérrez → Cabezas → El Torno → La Guardia → Santa Cruz de la Sierra | 279 |
+| 5 – 6 | Montero – Portachuelo | Montero → Portachuelo | 19 |
+| 5 – 14 | Montero – Warnes | Montero → Warnes | 22 |
+| 6 – 12 | Portachuelo – Santa Cruz de la Sierra | Portachuelo → Montero → Warnes → Santa Cruz de la Sierra | 71 |
+| 7 – 10 | Puerto Suárez – San José de Chiquitos | Puerto Suárez → El Carmen Rivero Tórrez → Roboré → San José de Chiquitos | 420 |
+| 8 – 12 | Samaipata – Santa Cruz de la Sierra | Samaipata → El Torno → La Guardia → Santa Cruz de la Sierra | 110 |
+| 8 – 13 | Samaipata – Vallegrande | Samaipata → Postrer Valle → Vallegrande | 78 |
+| 9 – 10 | San Ignacio de Velasco – San José de Chiquitos | San Ignacio de Velasco → San Rafael de Velasco → San José de Chiquitos | 216 |
+| 9 – 11 | San Ignacio de Velasco – San Matías | San Ignacio de Velasco → San Matías | 341 |
+| 9 – 12 | San Ignacio de Velasco – Santa Cruz de la Sierra | San Ignacio de Velasco → Concepción → San Javier → San Ramón → San Julián → Pailón → Cotoca → Santa Cruz de la Sierra | 475 |
+| 10 – 12 | San José de Chiquitos – Santa Cruz de la Sierra | San José de Chiquitos → Pailón → Cotoca → Santa Cruz de la Sierra | 330 |
+| 12 – 14 | Santa Cruz de la Sierra – Warnes | Santa Cruz de la Sierra → Warnes | 30 |
+
+**Cómo se valida.** Tres comprobaciones automáticas (`make test`; sección 4):
+1. `datos/grafo_de_municipios`: el grafo construido tiene exactamente 55 nodos y 62 aristas.
+2. `datos/provincias_coinciden_con_municipios`: cada arista provincial mide exactamente lo mismo que la ruta más corta entre esas capitales en el grafo de municipios, calculada con un **oráculo de búsqueda exhaustiva** (`tests/oraculo.hpp`) que no comparte lógica con Dijkstra, Bellman-Ford ni Floyd-Warshall.
+3. **Validación cruzada 55×55** (`programa validar`): Dijkstra, Bellman-Ford y Floyd-Warshall dan la misma distancia en los 3025 pares origen-destino, sin discrepancias.
+
+**Nodos** (55 municipios; «Capital» indica si es capital de provincia):
+
+| Nodo | Municipio | Provincia | Capital |
+|---:|---|---|---|
+| 0 | Ascensión de Guarayos | Guarayos | sí |
+| 1 | Boyuibe | Cordillera | no |
+| 2 | Buena Vista | Ichilo | sí |
+| 3 | Cabezas | Cordillera | no |
+| 4 | Camiri | Cordillera | no |
+| 5 | Colpa Bélgica | Sara | no |
+| 6 | Comarapa | Caballero | sí |
+| 7 | Concepción | Ñuflo de Chávez | sí |
+| 8 | Cotoca | Andrés Ibáñez | no |
+| 9 | Cuatro Cañadas | Ñuflo de Chávez | no |
+| 10 | Cuevo | Cordillera | no |
+| 11 | El Carmen Rivero Tórrez | Germán Busch | no |
+| 12 | El Puente | Guarayos | no |
+| 13 | El Torno | Andrés Ibáñez | no |
+| 14 | El Trigal | Vallegrande | no |
+| 15 | Fernández Alonso | Obispo Santistevan | no |
+| 16 | General Saavedra | Obispo Santistevan | no |
+| 17 | Gutiérrez | Cordillera | no |
+| 18 | La Guardia | Andrés Ibáñez | no |
+| 19 | Lagunillas | Cordillera | sí |
+| 20 | Mairana | Florida | no |
+| 21 | Mineros | Obispo Santistevan | no |
+| 22 | Montero | Obispo Santistevan | sí |
+| 23 | Moro Moro | Vallegrande | no |
+| 24 | Okinawa Uno | Warnes | no |
+| 25 | Pailón | Chiquitos | no |
+| 26 | Pampa Grande | Florida | no |
+| 27 | Porongo | Andrés Ibáñez | no |
+| 28 | Portachuelo | Sara | sí |
+| 29 | Postrer Valle | Vallegrande | no |
+| 30 | Pucará | Vallegrande | no |
+| 31 | Puerto Quijarro | Germán Busch | no |
+| 32 | Puerto Suárez | Germán Busch | sí |
+| 33 | Quirusillas | Florida | no |
+| 34 | Roboré | Chiquitos | no |
+| 35 | Saipina | Caballero | no |
+| 36 | Samaipata | Florida | sí |
+| 37 | San Antonio de Lomerío | Ñuflo de Chávez | no |
+| 38 | San Carlos | Ichilo | no |
+| 39 | San Ignacio de Velasco | Velasco | sí |
+| 40 | San Javier | Ñuflo de Chávez | no |
+| 41 | San José de Chiquitos | Chiquitos | sí |
+| 42 | San Juan de Yapacaní | Ichilo | no |
+| 43 | San Julián | Ñuflo de Chávez | no |
+| 44 | San Matías | Ángel Sandoval | sí |
+| 45 | San Miguel de Velasco | Velasco | no |
+| 46 | San Pedro | Obispo Santistevan | no |
+| 47 | San Rafael de Velasco | Velasco | no |
+| 48 | San Ramón | Ñuflo de Chávez | no |
+| 49 | Santa Cruz de la Sierra | Andrés Ibáñez | sí |
+| 50 | Santa Rosa del Sara | Sara | no |
+| 51 | Urubichá | Guarayos | no |
+| 52 | Vallegrande | Vallegrande | sí |
+| 53 | Warnes | Warnes | sí |
+| 54 | Yapacaní | Ichilo | no |
+
+**Aristas** (conexión vial directa, en kilómetros estimados):
+
+| Arista | Conexión | km |
+|---|---|---:|
+| 0 – 12 | Ascensión de Guarayos – El Puente | 61 |
+| 0 – 51 | Ascensión de Guarayos – Urubichá | 77 |
+| 1 – 4 | Boyuibe – Camiri | 63 |
+| 1 – 10 | Boyuibe – Cuevo | 32 |
+| 2 – 28 | Buena Vista – Portachuelo | 31 |
+| 2 – 38 | Buena Vista – San Carlos | 11 |
+| 3 – 13 | Cabezas – El Torno | 113 |
+| 3 – 17 | Cabezas – Gutiérrez | 92 |
+| 4 – 10 | Camiri – Cuevo | 57 |
+| 4 – 19 | Camiri – Lagunillas | 60 |
+| 5 – 28 | Colpa Bélgica – Portachuelo | 38 |
+| 5 – 53 | Colpa Bélgica – Warnes | 10 |
+| 6 – 26 | Comarapa – Pampa Grande | 60 |
+| 6 – 35 | Comarapa – Saipina | 26 |
+| 7 – 37 | Concepción – San Antonio de Lomerío | 96 |
+| 7 – 39 | Concepción – San Ignacio de Velasco | 146 |
+| 7 – 40 | Concepción – San Javier | 67 |
+| 8 – 25 | Cotoca – Pailón | 49 |
+| 8 – 49 | Cotoca – Santa Cruz de la Sierra | 18 |
+| 9 – 25 | Cuatro Cañadas – Pailón | 80 |
+| 9 – 43 | Cuatro Cañadas – San Julián | 54 |
+| 11 – 32 | El Carmen Rivero Tórrez – Puerto Suárez | 101 |
+| 11 – 34 | El Carmen Rivero Tórrez – Roboré | 173 |
+| 12 – 43 | El Puente – San Julián | 100 |
+| 13 – 18 | El Torno – La Guardia | 16 |
+| 13 – 36 | El Torno – Samaipata | 70 |
+| 14 – 23 | El Trigal – Moro Moro | 25 |
+| 14 – 26 | El Trigal – Pampa Grande | 28 |
+| 14 – 52 | El Trigal – Vallegrande | 29 |
+| 15 – 21 | Fernández Alonso – Mineros | 20 |
+| 16 – 21 | General Saavedra – Mineros | 16 |
+| 16 – 22 | General Saavedra – Montero | 16 |
+| 17 – 19 | Gutiérrez – Lagunillas | 34 |
+| 18 – 27 | La Guardia – Porongo | 9 |
+| 18 – 49 | La Guardia – Santa Cruz de la Sierra | 24 |
+| 20 – 26 | Mairana – Pampa Grande | 21 |
+| 20 – 33 | Mairana – Quirusillas | 30 |
+| 20 – 36 | Mairana – Samaipata | 14 |
+| 21 – 46 | Mineros – San Pedro | 53 |
+| 22 – 24 | Montero – Okinawa Uno | 50 |
+| 22 – 28 | Montero – Portachuelo | 19 |
+| 22 – 53 | Montero – Warnes | 22 |
+| 24 – 53 | Okinawa Uno – Warnes | 55 |
+| 25 – 41 | Pailón – San José de Chiquitos | 263 |
+| 25 – 43 | Pailón – San Julián | 105 |
+| 27 – 49 | Porongo – Santa Cruz de la Sierra | 21 |
+| 28 – 50 | Portachuelo – Santa Rosa del Sara | 43 |
+| 29 – 36 | Postrer Valle – Samaipata | 44 |
+| 29 – 52 | Postrer Valle – Vallegrande | 34 |
+| 30 – 52 | Pucará – Vallegrande | 33 |
+| 31 – 32 | Puerto Quijarro – Puerto Suárez | 11 |
+| 34 – 41 | Roboré – San José de Chiquitos | 146 |
+| 38 – 54 | San Carlos – Yapacaní | 20 |
+| 39 – 44 | San Ignacio de Velasco – San Matías | 341 |
+| 39 – 45 | San Ignacio de Velasco – San Miguel de Velasco | 45 |
+| 39 – 47 | San Ignacio de Velasco – San Rafael de Velasco | 69 |
+| 40 – 48 | San Javier – San Ramón | 46 |
+| 41 – 47 | San José de Chiquitos – San Rafael de Velasco | 147 |
+| 42 – 54 | San Juan de Yapacaní – Yapacaní | 20 |
+| 43 – 48 | San Julián – San Ramón | 44 |
+| 45 – 47 | San Miguel de Velasco – San Rafael de Velasco | 41 |
+| 49 – 53 | Santa Cruz de la Sierra – Warnes | 30 |
 
 ### 2.3 Formulación
 
@@ -320,6 +494,12 @@ La construcción tarda O(n²), es polinomial, luego CICLO HAMILTONIANO ≤ₚ TS
 
 **Camino mínimo es computable y decidible.** La versión de decisión («¿hay un camino de longitud ≤ k?») la decide una máquina de Turing que codifica el grafo en la cinta y simula cualquiera de los tres algoritmos; siempre se detiene, porque cada uno hace un número finito de pasos (V − 1 pasadas, V iteraciones de k, o V extracciones de la cola). Una simulación en una máquina de Turing cuesta a lo sumo un factor polinomial extra, así que la pertenencia a P no depende del modelo (tesis de Church-Turing extendida).
 
+**Máquina de Turing construida para JFLAP.** El repositorio incluye una máquina de Turing de una cinta (`docs/maquina_turing/maquina_ruta.jff`, para abrir en JFLAP) que realiza el último paso del sistema: **sumar los kilómetros de una ruta**. La entrada es la lista de tramos en unario separados por `#` (30 km y 22 km: treinta `1`, un `#`, veintidós `1`) y la salida son tantos `1` como kilómetros tiene la ruta (52). Un tramo marcado `x` (carretera inexistente) lleva a un estado no final y la máquina **rechaza**, como el programa cuando informa que no hay ruta; la cinta vacía (origen = destino) acepta con 0 km.
+
+Tiene 5 estados y 7 transiciones: `q0` avanza hasta el primer `#` y lo cambia por `1` (une dos tramos, sobra un `1`), `q1` vuelve al inicio, `q2` borra el `1` sobrante y regresa a `q0`; `q3` acepta y `q4` rechaza. Cada `#` cuesta una pasada por el bloque, de modo que para k tramos y n celdas hace O(k·n) pasos, y **siempre se detiene** porque cada pasada elimina un `#`. Esto ilustra, en el modelo más elemental, que la distancia total de una ruta se calcula con un procedimiento mecánico finito.
+
+La máquina **no busca** la ruta más corta. Esa parte la hacen los algoritmos de la sección 3, y una máquina de Turing que los simulara sobre un grafo de 15 nodos necesitaría cientos de estados (codificar el grafo y la estructura de datos en la cinta), sin añadir comprensión. Lo que establece la teoría de esta sección es que tal máquina existe y se detiene. La verificación se ejecuta con `python3 docs/maquina_turing/maquina_turing.py verificar`: 307 comprobaciones de la máquina sola (incluidas sumas aleatorias y tramos inexistentes), las 225 parejas del grafo de provincias comparadas con Dijkstra, las 55 rutas desde Santa Cruz de la Sierra en el grafo de municipios y las consultas del programa en C++ con los tres algoritmos; todas coinciden. El detalle de transiciones, una traza paso a paso y las cintas de ejemplo están en `docs/maquina_turing/README.md`.
+
 **Contraste: un problema indecidible.** El **problema de la parada** (¿se detiene la máquina M con la entrada w?) es indecidible: si existiera una máquina H que lo decidiera, se construiría D que, con entrada ⟨M⟩, ejecuta H(⟨M⟩, ⟨M⟩) y hace lo contrario de lo que H responde; D(⟨D⟩) llevaría a contradicción. Moraleja para el proyecto: hay problemas sin algoritmo (parada), problemas con algoritmo pero ineficientes, a falta de uno polinomial conocido (TSP, NP-completo) y problemas con algoritmo eficiente (caminos mínimos, en P). Los pesos negativos ilustran el límite fino: Dijkstra no es correcto con ellos, pero Bellman-Ford sí, a costa de pasar de O((V + E) log V) a O(V·E).
 
 ---
@@ -335,6 +515,7 @@ _No realizada._ Por falta de tiempo se recortó el TSP recursivo contra vecino m
 **Conclusiones.**
 - Los tres algoritmos están implementados, y coinciden en distancia en todos los pares probados (provincias, municipios, miles de grafos aleatorios), con rutas válidas y casos límite cubiertos.
 - La complejidad teórica se confirma en Floyd-Warshall (V³ exacto) y se aprecia en Dijkstra; Bellman-Ford rinde mejor que su peor caso en grafos aleatorios.
+- El grafo de 55 municipios aporta las distancias del grafo de provincias y un segundo caso real para la validación (3025 pares); la máquina de Turing para JFLAP comprueba que la distancia total de una ruta se calcula con un procedimiento finito que siempre se detiene.
 - Elegir algoritmo depende del problema: un par de nodos y pesos no negativos → Dijkstra; pesos negativos o detección de ciclos negativos → Bellman-Ford; todos los pares en un grafo pequeño → Floyd-Warshall.
 
 **Limitaciones.**

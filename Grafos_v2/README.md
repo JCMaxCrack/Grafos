@@ -26,7 +26,7 @@ La red es una versión **simplificada**: 15 nodos (capitales de provincia) y 17 
 
 Detalle en [`docs/plan_de_trabajo.md`](docs/plan_de_trabajo.md). Lo realizado en cada fase queda registrado en [`docs/bitacora.md`](docs/bitacora.md), que se actualiza al terminar cada fase y sirve de base para el informe final.
 
-Las fases 3 a 8 se hicieron de forma condensada en una sola entrega (ver la bitácora). El informe está en [`docs/informe/informe.md`](docs/informe/informe.md).
+Las fases 3 a 8 se hicieron de forma condensada en una sola entrega (ver la bitácora). El informe está en [`docs/informe/informe.md`](docs/informe/informe.md) e incluye la descripción del grafo de 55 municipios (sección 2.2.1) y de la máquina de Turing (sección 8). La máquina de Turing para JFLAP está en [`docs/maquina_turing/`](docs/maquina_turing/README.md).
 
 ## Requisitos
 
@@ -54,6 +54,7 @@ VALIDACION CORRECTA: los algoritmos coinciden en todos los casos
 ./build/programa validar                            # validación cruzada de los 3 algoritmos
 ./build/programa experimento docs/experimentos      # mide tiempo y operaciones (≈ 6 s)
 python3 docs/experimentos/graficar.py docs/experimentos   # gráficas (requiere matplotlib)
+python3 docs/maquina_turing/maquina_turing.py verificar   # prueba la máquina de Turing contra el grafo
 ```
 
 Origen y destino se dan por número (0-14), capital o provincia; en la consola interactiva se pide cada dato y se validan.
@@ -89,6 +90,7 @@ tests/
 Makefile
 docs/
   informe/informe.md     informe técnico (secciones 1 a 10)
+  maquina_turing/        máquina de Turing para JFLAP (maquina_ruta.jff), cintas de ejemplo y verificador
   experimentos/          resultados.csv, resumen.md, gráficas y graficar.py
   plan_de_trabajo.md
   bitacora.md            registro de lo hecho en cada fase (fuente del informe)

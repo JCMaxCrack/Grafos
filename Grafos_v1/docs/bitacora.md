@@ -128,3 +128,8 @@ Por falta de tiempo del usuario, se hicieron juntas, sin aprobación intermedia,
 - Fuente de las distancias de la red.
 - Revisión del informe por el equipo (en particular la longitud: 5 a 8 páginas) y su exportación a documento.
 - Fase 9: presentación y guía de ensayo.
+
+## Correcciones al informe y máquina de Turing
+
+- **Informe.** Se agregó la sección 2.2.1, que describe el grafo de 55 municipios (propiedades, origen de los pesos, tablas de 55 nodos y 62 aristas, cómo salen de él las 17 aristas provinciales y cómo se valida) y se trasladó allí la Figura 2. También se mencionó en la introducción y en las conclusiones.
+- **Máquina de Turing.** Se construyó una máquina de una cinta para JFLAP (`docs/maquina_turing/maquina_ruta.jff`) que suma los kilómetros de una ruta en unario y rechaza si un tramo no existe; la sección 8 del informe la describe. Durante la verificación se encontró un error de diseño (borrar el último `1` podía eliminar un tramo de 1 km al final) y se corrigió borrando el primer `1`. Evidencia: `python3 docs/maquina_turing/maquina_turing.py verificar` da `TODO CORRECTO` (307 comprobaciones propias, 225 parejas de provincias, 55 rutas de municipios y 12 consultas al programa).
