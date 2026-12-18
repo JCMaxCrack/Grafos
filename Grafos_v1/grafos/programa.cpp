@@ -1,7 +1,7 @@
 // Programa principal: consola interactiva, validación cruzada y experimento.
 //
-//   programa                       consola interactiva (red de 15 provincias)
-//   programa ruta ORIGEN DESTINO [ALGORITMO]
+//   programa                       consola interactiva (elige provincias o municipios; muestra tiempos)
+//   programa ruta ORIGEN DESTINO [ALGORITMO|todos] [provincias|municipios]
 //   programa validar               los 3 algoritmos coinciden (provincias, municipios, aleatorios)
 //   programa experimento CARPETA   mide tiempo y operaciones y escribe CARPETA/resultados.csv
 //
@@ -42,29 +42,89 @@ Algoritmo buscar_algoritmo(const std::string& texto, std::string& nombre) {
     return nullptr;
 }
 
-// Número de nodo, nombre de capital o de provincia (sin distinguir mayúsculas). -1 si no existe.
-int resolver_nodo(const std::string& texto) {
+// Una red consultable: las 15 capitales de provincia o los 55 municipios.
+struct Red {
+    std::string nombre;                       // "Provincias" o "Municipios"
+    std::string titulo_lista;                 // encabezado al listar los nodos
+    const std::vector<datos::Nodo>* nodos;    // nodos de la red (índice, nombre, provincia)
+    Grafo grafo;
+    bool acepta_provincia;                    // en provincias también se acepta el nombre de la provincia
+};
+
+Red red_provincias() {
+    return Red{"Provincias", "Capitales (número, capital - provincia)", &datos::NODOS, datos::construir_grafo(), true};
+}
+
+Red red_municipios() {
+    return Red{"Municipios", "Municipios (número, municipio - provincia)", &datos::MUNICIPIOS, datos::construir_grafo_municipios(), false};
+}
+
+// Número de nodo o nombre (sin distinguir mayúsculas) dentro de la red. -1 si no existe.
+// En la red de provincias también se acepta el nombre de la provincia; en la de municipios no,
+// porque una provincia tiene varios municipios.
+int resolver_nodo(const std::string& texto, const Red& red) {
+    const auto& nodos = *red.nodos;
     if (!texto.empty() && std::all_of(texto.begin(), texto.end(), [](unsigned char c) { return std::isdigit(c); })) {
         const long v = std::stol(texto.substr(0, 9));
-        return v < static_cast<long>(datos::NODOS.size()) ? static_cast<int>(v) : -1;
+        return v < static_cast<long>(nodos.size()) ? static_cast<int>(v) : -1;
     }
     const std::string t = minusculas(texto);
-    for (const auto& nodo : datos::NODOS) {
-        if (minusculas(nodo.capital) == t || minusculas(nodo.provincia) == t) return nodo.indice;
+    for (const auto& nodo : nodos) {
+        if (minusculas(nodo.capital) == t) return nodo.indice;
+        if (red.acepta_provincia && minusculas(nodo.provincia) == t) return nodo.indice;
     }
     return -1;
 }
 
-int mostrar_ruta(const Grafo& g, Algoritmo alg, const std::string& nombre, int o, int d) {
+// ----------------------------------------------------------------------
+// Medición del tiempo de ejecución
+// ----------------------------------------------------------------------
+// Una sola ejecución sobre una red pequeña dura microsegundos y el reloj no la distingue bien,
+// así que cada algoritmo se ejecuta REPETICIONES_TIEMPO veces y se informa el promedio.
+constexpr int REPETICIONES_TIEMPO = 200;
+
+struct Medicion {
+    double microsegundos = 0;
+    unsigned long long operaciones = 0;
+    double distancia = std::numeric_limits<double>::infinity();
+    bool hay_ruta = false;
+};
+
+Medicion medir(Algoritmo alg, const Grafo& g, int o, int d) {
+    Medicion m;
+    OPERACIONES = 0;
+    volatile double sumidero = alg(g, o, d).first;  // primera ejecución: cuenta operaciones y calienta
+    m.operaciones = OPERACIONES;
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int i = 0; i < REPETICIONES_TIEMPO; ++i) sumidero = alg(g, o, d).first;
+    const auto t1 = std::chrono::steady_clock::now();
+    (void)sumidero;
+    m.microsegundos = std::chrono::duration<double, std::micro>(t1 - t0).count() / REPETICIONES_TIEMPO;
+    return m;
+}
+
+std::string microseg(double valor) {
+    std::ostringstream s;
+    s << std::fixed << std::setprecision(3) << valor << " µs";
+    return s.str();
+}
+
+int mostrar_ruta(const Grafo& g, Algoritmo alg, const std::string& nombre, int o, int d, Medicion* resultado = nullptr) {
     try {
+        Medicion m = medir(alg, g, o, d);
         const auto [dist, ruta] = alg(g, o, d);
+        m.distancia = dist;
+        m.hay_ruta = !ruta.empty();
+        if (resultado != nullptr) *resultado = m;
         if (ruta.empty()) {
-            std::cout << "No hay conexión entre " << g.nombre(o) << " y " << g.nombre(d) << ".\n";
-            return 0;
+            std::cout << "[" << nombre << "] No hay conexión entre " << g.nombre(o) << " y " << g.nombre(d) << ".\n";
+        } else {
+            std::cout << "[" << nombre << "] Ruta: ";
+            for (std::size_t i = 0; i < ruta.size(); ++i) std::cout << (i ? " -> " : "") << g.nombre(ruta[i]);
+            std::cout << "\nDistancia total: " << dist << " km\n";
         }
-        std::cout << "[" << nombre << "] Ruta: ";
-        for (std::size_t i = 0; i < ruta.size(); ++i) std::cout << (i ? " -> " : "") << g.nombre(ruta[i]);
-        std::cout << "\nDistancia total: " << dist << " km\n";
+        std::cout << "Tiempo de ejecución: " << microseg(m.microsegundos) << " (promedio de " << REPETICIONES_TIEMPO << " ejecuciones)\n"
+                  << "Operaciones: " << m.operaciones << "\n";
         return 0;
     } catch (const std::exception& e) {
         std::cout << "Error: " << e.what() << "\n";
@@ -72,16 +132,59 @@ int mostrar_ruta(const Grafo& g, Algoritmo alg, const std::string& nombre, int o
     }
 }
 
-void listar_nodos() {
-    std::cout << "\nCapitales (número, capital - provincia):\n";
-    for (const auto& n : datos::NODOS) std::cout << "  " << std::setw(2) << n.indice << "  " << n.capital << " - " << n.provincia << "\n";
+std::string resaltar(const std::string& texto) { return texto; }
+
+std::string titulo_de(const std::string& nombre) {
+    if (nombre == "bellman_ford") return "Bellman-Ford";
+    if (nombre == "floyd_warshall") return "Floyd-Warshall";
+    return "Dijkstra";
+}
+
+void listar_nodos(const Red& red) {
+    std::cout << "\n" << red.titulo_lista << ":\n";
+    for (const auto& n : *red.nodos) std::cout << "  " << std::setw(2) << n.indice << "  " << n.capital << " - " << n.provincia << "\n";
+}
+
+// Corre los tres algoritmos sobre la misma consulta: muestra el resultado de cada uno (con su
+// tiempo de ejecución) y una tabla para compararlos.
+int comparar_tres(const Grafo& g, int o, int d) {
+    struct Fila { std::string nombre; Medicion m; };
+    std::vector<Fila> filas;
+    int estado = 0;
+    for (const auto& nombre : NOMBRES_ALGORITMOS) {
+        std::string nom;
+        const Algoritmo alg = buscar_algoritmo(nombre, nom);
+        Medicion m;
+        const int e = mostrar_ruta(g, alg, nom, o, d, &m);
+        estado |= e;
+        if (e == 0) filas.push_back({nom, m});
+    }
+    if (filas.empty()) return estado;
+    std::cout << "\n" << resaltar("Comparación: " + g.nombre(o) + " -> " + g.nombre(d)) << "\n";
+    std::cout << "  " << std::left << std::setw(16) << "Algoritmo" << std::right << std::setw(12) << "Distancia" << std::setw(14) << "Operaciones"
+              << std::setw(17) << "Tiempo (µs)" << "\n";
+    const Fila* mas_rapida = &filas[0];
+    bool coinciden = true;
+    for (const auto& f : filas) {
+        std::ostringstream dist;
+        if (f.m.hay_ruta) dist << f.m.distancia << " km"; else dist << "sin ruta";
+        std::ostringstream tiempo;
+        tiempo << std::fixed << std::setprecision(3) << f.m.microsegundos;
+        std::cout << "  " << std::left << std::setw(16) << titulo_de(f.nombre) << std::right << std::setw(12) << dist.str()
+                  << std::setw(14) << f.m.operaciones << std::setw(16) << tiempo.str() << "\n";
+        if (f.m.microsegundos < mas_rapida->m.microsegundos) mas_rapida = &f;
+        if (f.m.hay_ruta != filas[0].m.hay_ruta || std::abs(f.m.distancia - filas[0].m.distancia) > 1e-9) coinciden = false;
+    }
+    std::cout << "  Los tres " << (coinciden ? "coinciden" : "NO coinciden") << " en la distancia. Más rápido en esta consulta: "
+              << titulo_de(mas_rapida->nombre) << ".\n";
+    return estado;
 }
 
 int interactivo() {
-    const Grafo g = datos::construir_grafo();
-    std::cout << "Rutas óptimas entre provincias de Santa Cruz (red simplificada, " << g.descripcion() << ")\n";
-    listar_nodos();
-    std::cout << "Escriba 'salir' en cualquier pregunta para terminar.\n";
+    const Red provincias = red_provincias();
+    const Red municipios = red_municipios();
+    std::cout << "Rutas óptimas en Santa Cruz: provincias (15 capitales) y municipios (55), redes simplificadas\n";
+    std::cout << "Escriba 'salir' en cualquier pregunta para terminar y 'lista' para ver de nuevo los nodos.\n";
     std::string linea;
     const auto preguntar = [&](const std::string& texto) {
         std::cout << texto << std::flush;
@@ -90,22 +193,50 @@ int interactivo() {
         while (!linea.empty() && std::isspace(static_cast<unsigned char>(linea.front()))) linea.erase(linea.begin());
         return minusculas(linea) != "salir";
     };
+    const Red* red = nullptr;  // red elegida; se conserva entre consultas
+    // Pide un nodo de la red actual. Devuelve 0 si el usuario quiere salir, 1 si es válido y 2 si no lo es.
+    const auto pedir_nodo = [&](const std::string& pregunta, int& nodo) {
+        while (true) {
+            if (!preguntar(pregunta)) return 0;
+            if (minusculas(linea) == "lista") { listar_nodos(*red); continue; }
+            nodo = resolver_nodo(linea, *red);
+            return nodo < 0 ? 2 : 1;
+        }
+    };
     while (true) {
         std::cout << "\n";
-        if (!preguntar("Origen (número o nombre): ")) return 0;
-        const int o = resolver_nodo(linea);
-        if (o < 0) { std::cout << "Origen no válido. Use un número de 0 a 14 o el nombre de la capital o provincia.\n"; continue; }
-        if (!preguntar("Destino (número o nombre): ")) return 0;
-        const int d = resolver_nodo(linea);
-        if (d < 0) { std::cout << "Destino no válido.\n"; continue; }
+        const std::string actual = red == &municipios ? "2" : "1";
+        if (!preguntar("Red (1 Provincias, 2 Municipios) [" + actual + "]: ")) return 0;
+        const std::string t = minusculas(linea.empty() ? actual : linea);
+        const Red* elegida = nullptr;
+        if (t == "1" || t == "provincias" || t == "p") elegida = &provincias;
+        else if (t == "2" || t == "municipios" || t == "m") elegida = &municipios;
+        if (elegida == nullptr) { std::cout << "Red no válida. Escriba 1 (Provincias) o 2 (Municipios).\n"; continue; }
+        const bool cambio = elegida != red;
+        red = elegida;
+        if (cambio) listar_nodos(*red);
+        const std::string ayuda = "Use un número de 0 a " + std::to_string(red->nodos->size() - 1) + " o el nombre " +
+                                  (red->acepta_provincia ? "de la capital o de la provincia" : "del municipio") + " ('lista' muestra los nodos).";
+        int o = -1, d = -1;
+        int r = pedir_nodo("Origen (número o nombre): ", o);
+        if (r == 0) return 0;
+        if (r == 2) { std::cout << "Origen no válido. " << ayuda << "\n"; continue; }
+        r = pedir_nodo("Destino (número o nombre): ", d);
+        if (r == 0) return 0;
+        if (r == 2) { std::cout << "Destino no válido. " << ayuda << "\n"; continue; }
         std::string nombre;
         Algoritmo alg = nullptr;
-        while (alg == nullptr) {
-            if (!preguntar("Algoritmo (1 Dijkstra, 2 Bellman-Ford, 3 Floyd-Warshall) [1]: ")) return 0;
-            alg = buscar_algoritmo(linea.empty() ? "1" : linea, nombre);
+        bool todos = false;
+        while (alg == nullptr && !todos) {
+            if (!preguntar("Algoritmo (1 Dijkstra, 2 Bellman-Ford, 3 Floyd-Warshall, 4 Los tres y comparar) [1]: ")) return 0;
+            const std::string a = minusculas(linea.empty() ? "1" : linea);
+            if (a == "4" || a == "todos" || a == "t") { todos = true; break; }
+            alg = buscar_algoritmo(a, nombre);
             if (alg == nullptr) std::cout << "Algoritmo no válido.\n";
         }
-        mostrar_ruta(g, alg, nombre, o, d);
+        std::cout << "\n";
+        if (todos) comparar_tres(red->grafo, o, d);
+        else mostrar_ruta(red->grafo, alg, nombre, o, d);
     }
 }
 
@@ -263,14 +394,27 @@ int main(int argc, char** argv) {
     if (args.empty()) return interactivo();
     if (args[0] == "validar") return validar();
     if (args[0] == "experimento" && args.size() == 2) return experimento(args[1]);
-    if (args[0] == "ruta" && (args.size() == 3 || args.size() == 4)) {
-        const int o = resolver_nodo(args[1]);
-        const int d = resolver_nodo(args[2]);
+    if (args[0] == "ruta" && args.size() >= 3 && args.size() <= 5) {
+        // programa ruta ORIGEN DESTINO [ALGORITMO] [provincias|municipios]
+        std::string alg_texto = "dijkstra";
+        bool usar_municipios = false;
+        for (std::size_t i = 3; i < args.size(); ++i) {
+            const std::string t = minusculas(args[i]);
+            if (t == "provincias") usar_municipios = false;
+            else if (t == "municipios") usar_municipios = true;
+            else alg_texto = args[i];
+        }
+        const Red red = usar_municipios ? red_municipios() : red_provincias();
+        const int o = resolver_nodo(args[1], red);
+        const int d = resolver_nodo(args[2], red);
+        if (o < 0 || d < 0) { std::cerr << "Argumentos no válidos.\n"; return 2; }
+        const std::string t = minusculas(alg_texto);
+        if (t == "4" || t == "todos") return comparar_tres(red.grafo, o, d);
         std::string nombre;
-        Algoritmo alg = buscar_algoritmo(args.size() == 4 ? args[3] : "dijkstra", nombre);
-        if (o < 0 || d < 0 || alg == nullptr) { std::cerr << "Argumentos no válidos.\n"; return 2; }
-        return mostrar_ruta(datos::construir_grafo(), alg, nombre, o, d);
+        Algoritmo alg = buscar_algoritmo(alg_texto, nombre);
+        if (alg == nullptr) { std::cerr << "Argumentos no válidos.\n"; return 2; }
+        return mostrar_ruta(red.grafo, alg, nombre, o, d);
     }
-    std::cerr << "Uso: programa [ruta ORIGEN DESTINO [ALGORITMO] | validar | experimento CARPETA]\n";
+    std::cerr << "Uso: programa [ruta ORIGEN DESTINO [ALGORITMO|todos] [provincias|municipios] | validar | experimento CARPETA]\n";
     return 2;
 }

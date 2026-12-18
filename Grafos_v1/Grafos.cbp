@@ -63,21 +63,21 @@
 			<Add option="-static" />
 		</Linker>
 		<Unit filename="grafos/programa.cpp">
-			<Option compilerVar="CC" />
+			<Option compilerVar="CPP" />
 			<Option target="programa" />
 			<Option target="validar" />
 			<Option target="experimento" />
 		</Unit>
 		<Unit filename="grafos/algoritmos/dijkstra.cpp">
-			<Option compilerVar="CC" />
+			<Option compilerVar="CPP" />
 			<Option target="pruebas_dijkstra" />
 		</Unit>
 		<Unit filename="grafos/algoritmos/bellman_ford.cpp">
-			<Option compilerVar="CC" />
+			<Option compilerVar="CPP" />
 			<Option target="pruebas_bellman_ford" />
 		</Unit>
 		<Unit filename="grafos/algoritmos/floyd_warshall.cpp">
-			<Option compilerVar="CC" />
+			<Option compilerVar="CPP" />
 			<Option target="pruebas_floyd_warshall" />
 		</Unit>
 		<Unit filename="grafos/algoritmos.hpp" />

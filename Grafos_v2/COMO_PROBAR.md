@@ -61,13 +61,19 @@ Antes aparecen las líneas de provincias (15x15, 225 pares), municipios (55x55, 
 
 ## 6. Consola interactiva
 
-Objetivo `programa` → **F9**. Pide origen, destino y algoritmo (1 Dijkstra, 2 Bellman-Ford, 3 Floyd-Warshall). Se puede escribir el número o el nombre de la capital. Para terminar, escriba `salir`.
+Objetivo `programa` → **F9**. El programa hace estas preguntas, en este orden:
 
-Ejemplo: origen `12` (Santa Cruz de la Sierra), destino `5` (Montero), algoritmo `1`. Resultado esperado: **52 km**, pasando por Warnes.
+1. **Red:** `1` Provincias (15 capitales) o `2` Municipios (55). Con Enter se mantiene la red de la consulta anterior. Al elegir una red, el programa lista sus nodos con su número.
+2. **Origen** y **destino:** el número o el nombre (sin importar mayúsculas). En provincias también vale el nombre de la provincia; en municipios, solo el del municipio. Escriba `lista` para ver de nuevo los nodos.
+3. **Algoritmo:** `1` Dijkstra, `2` Bellman-Ford, `3` Floyd-Warshall o `4` los tres a la vez. Con Enter se usa Dijkstra.
 
-En esta versión los nodos van en orden alfabético (por eso Santa Cruz es el 12 y Montero el 5) y cada algoritmo se muestra con su propio formato y color: Dijkstra en cian con la ruta en cadena, Bellman-Ford en amarillo con los kilómetros acumulados y Floyd-Warshall en magenta con una tabla de tramos.
+Cada resultado muestra la ruta, la distancia total, el **tiempo de ejecución** y el número de operaciones. Una sola ejecución dura una fracción de microsegundo, así que cada algoritmo se ejecuta 200 veces y se informa el **promedio** en µs. Con la opción `4` se ven los tres resultados y una tabla que los compara (distancia, operaciones y tiempo, con el más rápido de esa consulta). Los tiempos cambian de un computador a otro y entre ejecuciones; las operaciones no. Para terminar, escriba `salir`.
 
-Para una consulta directa, vaya a *Project → Set programs' arguments…*, elija el objetivo `programa` y escriba en *Program arguments*, por ejemplo: `ruta "Santa Cruz de la Sierra" Montero fw` (el último valor puede ser `dijkstra`, `bf` o `fw`). Use el nombre completo; "Santa Cruz" solo no se reconoce.
+Ejemplo: red `1` (Provincias), origen `12` (Santa Cruz de la Sierra), destino `5` (Montero), algoritmo `1`. Resultado esperado: **52 km**, pasando por Warnes. Ejemplo con municipios: red `2`, origen `Cotoca`, destino `Camiri`, algoritmo `4`.
+
+En esta versión los nodos van en orden alfabético (por eso, en provincias, Santa Cruz es el 12 y Montero el 5) y cada algoritmo se muestra con su propio formato y color: Dijkstra en cian con la ruta en cadena, Bellman-Ford en amarillo con los kilómetros acumulados y Floyd-Warshall en magenta con una tabla de tramos.
+
+Para una consulta directa, vaya a *Project → Set programs' arguments…*, elija el objetivo `programa` y escriba en *Program arguments*, por ejemplo: `ruta "Santa Cruz de la Sierra" Montero fw` (el algoritmo puede ser `dijkstra`, `bf`, `fw` o `todos`). Para municipios, agregue `municipios` al final: `ruta Cotoca Camiri todos municipios`. Use el nombre completo; "Santa Cruz" solo no se reconoce.
 
 ## 7. Experimento (opcional)
 
@@ -87,4 +93,5 @@ El detalle de estados, transiciones y ejemplos está en `docs\maquina_turing\REA
 - *"g++ not found" o "can't find compiler executable"*: Code::Blocks se instaló sin MinGW. Reinstale con el archivo `-mingw-setup.exe`.
 - *Aparecen letras raras donde van las tildes*: el programa cambia la consola a UTF-8 al iniciar, así que no debería pasar. Si ocurre, ejecute `chcp 65001` en una consola de Windows antes de correr el `.exe` de la carpeta `build`.
 - *No compila y el error menciona `grafos/...`*: abrió un archivo suelto en vez de `Grafos.cbp`. Cierre todo y abra `Grafos.cbp`.
+- *Muchos errores `undefined reference to std::...` al compilar*: el `Grafos.cbp` antiguo marcaba los `.cpp` como código C (`compilerVar="CC"`) y Code::Blocks los enlazaba sin la biblioteca de C++. Ya está corregido (`CPP`): ejecute `git pull`, luego *Build → Clean* y vuelva a compilar.
 - *Cualquier otro error*: copie el texto de la pestaña *Build log* (abajo en Code::Blocks) y envíelo.
