@@ -78,6 +78,7 @@ int resolver_nodo(const std::string& texto) {
 bool usar_color() {
     static const bool activo = [] {
         if (std::getenv("NO_COLOR") != nullptr) return false;
+        if (!grafos::consola_acepta_ansi()) return false;  // consola de Windows sin colores ANSI
         const char* forzar = std::getenv("GRAFOS_COLOR");
         if (forzar != nullptr && std::string(forzar) == "1") return true;
         return GRAFOS_ES_TERMINAL();

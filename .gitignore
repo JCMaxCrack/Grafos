@@ -4,3 +4,6 @@ build/
 *.exe
 *.out
 __pycache__/
+obj/
+*.layout
+*.depend

@@ -20,6 +20,8 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+
+#include "grafos/consola.hpp"
 #include <tuple>
 #include <utility>
 #include <vector>

@@ -28,6 +28,8 @@ Detalle en [`docs/plan_de_trabajo.md`](docs/plan_de_trabajo.md). Lo realizado en
 
 Las fases 3 a 8 se hicieron de forma condensada en una sola entrega (ver la bitácora). El informe está en [`docs/informe/informe.md`](docs/informe/informe.md) e incluye la descripción del grafo de 55 municipios (sección 2.2.1) y de la máquina de Turing (sección 8). La máquina de Turing para JFLAP está en [`docs/maquina_turing/`](docs/maquina_turing/README.md).
 
+> **Con Code::Blocks (Windows):** abra `Grafos.cbp` y siga [`COMO_PROBAR.md`](COMO_PROBAR.md), que explica paso a paso cómo instalar, compilar y probar todo.
+
 ## Requisitos
 
 Un compilador con C++17 (`g++` 9 o superior, o `clang++`) y `make`.

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="Grafos" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="programa">
+				<Option output="build/programa" prefix_auto="0" extension_auto="1" />
+				<Option object_output="obj/programa/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Option working_dir="." />
+			</Target>
+			<Target title="validar">
+				<Option output="build/programa_validar" prefix_auto="0" extension_auto="1" />
+				<Option object_output="obj/validar/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Option working_dir="." />
+				<Option parameters="validar" />
+			</Target>
+			<Target title="experimento">
+				<Option output="build/programa_experimento" prefix_auto="0" extension_auto="1" />
+				<Option object_output="obj/experimento/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Option working_dir="." />
+				<Option parameters="experimento docs/experimentos" />
+			</Target>
+			<Target title="pruebas_dijkstra">
+				<Option output="build/pruebas_dijkstra" prefix_auto="0" extension_auto="1" />
+				<Option object_output="obj/pruebas_dijkstra/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Option working_dir="." />
+			</Target>
+			<Target title="pruebas_bellman_ford">
+				<Option output="build/pruebas_bellman_ford" prefix_auto="0" extension_auto="1" />
+				<Option object_output="obj/pruebas_bellman_ford/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Option working_dir="." />
+			</Target>
+			<Target title="pruebas_floyd_warshall">
+				<Option output="build/pruebas_floyd_warshall" prefix_auto="0" extension_auto="1" />
+				<Option object_output="obj/pruebas_floyd_warshall/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Option working_dir="." />
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-std=c++17" />
+			<Add option="-O2" />
+			<Add option="-Wall" />
+			<Add option="-Wextra" />
+			<Add option="-Wpedantic" />
+			<Add directory="." />
+		</Compiler>
+		<Linker>
+			<Add option="-static" />
+		</Linker>
+		<Unit filename="grafos/programa.cpp">
+			<Option compilerVar="CC" />
+			<Option target="programa" />
+			<Option target="validar" />
+			<Option target="experimento" />
+		</Unit>
+		<Unit filename="grafos/algoritmos/dijkstra.cpp">
+			<Option compilerVar="CC" />
+			<Option target="pruebas_dijkstra" />
+		</Unit>
+		<Unit filename="grafos/algoritmos/bellman_ford.cpp">
+			<Option compilerVar="CC" />
+			<Option target="pruebas_bellman_ford" />
+		</Unit>
+		<Unit filename="grafos/algoritmos/floyd_warshall.cpp">
+			<Option compilerVar="CC" />
+			<Option target="pruebas_floyd_warshall" />
+		</Unit>
+		<Unit filename="grafos/algoritmos.hpp" />
+		<Unit filename="grafos/consola.hpp" />
+		<Unit filename="grafos/datos_municipios.hpp" />
+		<Unit filename="grafos/datos_santa_cruz.hpp" />
+		<Unit filename="grafos/errores.hpp" />
+		<Unit filename="grafos/generador.hpp" />
+		<Unit filename="grafos/grafo.hpp" />
+		<Unit filename="tests/casos_conocidos.hpp" />
+		<Unit filename="tests/oraculo.hpp" />
+		<Unit filename="tests/pruebas.hpp" />
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>
